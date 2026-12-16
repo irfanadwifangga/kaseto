@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /** Ikon garis sederhana; warnanya mengikuti teks di sekitarnya. */
 
 const common = {
@@ -145,6 +147,33 @@ export function PowerIcon() {
   return (
     <svg {...common}>
       <path d="M12 2v10M6.3 5.3a9 9 0 1 0 11.4 0" />
+    </svg>
+  );
+}
+
+/** Logo R1 (geometri di spec rebrand), digambar inline dengan currentColor. */
+export function BrandMark({ className }: { className?: string }) {
+  // Id mask harus unik per instance supaya dua logo di satu halaman tidak bentrok.
+  const maskId = useId();
+  return (
+    <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+          <rect width="64" height="64" fill="#fff" />
+          <rect x="9" y="16" width="46" height="23" rx="5.5" fill="#000" />
+          <path d="M18.5 56 L22.5 46 H41.5 L45.5 56" fill="none" stroke="#000" strokeWidth="3" />
+        </mask>
+      </defs>
+      <rect x="3" y="8" width="58" height="48" rx="9" fill="currentColor" mask={`url(#${maskId})`} />
+      <path
+        d="M17.5 20 V35 M19.4 27.5 L26.5 20 M19.4 27.5 L26.5 35"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="42.5" cy="27.5" r="6.4" fill="currentColor" />
     </svg>
   );
 }

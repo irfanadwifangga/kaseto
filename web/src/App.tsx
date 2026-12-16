@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, updateYtdlpAndRetry, type Health, type Job, type Preset } from "./api";
 import { Capture } from "./Capture";
-import { GearIcon, TerminalIcon, FolderIcon, PowerIcon } from "./icons";
+import { BrandMark, GearIcon, TerminalIcon, FolderIcon, PowerIcon } from "./icons";
 import { t, locale, setLocale, type Locale } from "./i18n";
 import { JobsTable } from "./JobsTable";
 import { Modal } from "./Modal";
@@ -278,7 +278,7 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand" aria-label={APP_NAME}>
-          <img className="brand-logo" src="/icon.svg" alt="" />
+          <BrandMark className="brand-logo" />
           <span className="brand-name">{APP_NAME}</span>
         </div>
 

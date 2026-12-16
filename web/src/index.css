@@ -6,56 +6,63 @@
  */
 :root {
   color-scheme: light;
-  --paper: #eef1f6;
-  --surface: #f8fafc;
-  --sunken: #e3e8ef;
-  --ink: #172033;
-  --muted: #5b6475;
-  --line: #d3dae4;
-  --signal: #1a42c8;
-  --signal-ink: #1a42c8;
-  --on-signal: #f8fafc;
-  --amber: #b7791f;
-  --clip: #c4453c;
-  --shadow: 0 1px 0 rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.25);
+  --paper: #e9ebe5;
+  --surface: #f4f5f1;
+  --sunken: #dfe2db;
+  --ink: #1c1e1f;
+  --muted: #5d635f;
+  --line: #cbd0c8;
+  --line-strong: #7f867f;
+  --signal: #2e4a6b;
+  --signal-ink: #2e4a6b;
+  --on-signal: #f4f5f1;
+  --amber: #93650f;
+  --clip: #a8402f;
+  --ok: #2f7a4f;
+  --shadow: none;
 
-  --font-ui: "Archivo Variable", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;
-  --radius: 10px;
+  --radius: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #10131a;
-    --surface: #171b24;
-    --sunken: #0b0e14;
-    --ink: #e6eaf2;
-    --muted: #8e98a9;
-    --line: #283040;
-    --signal: #60a5fa;
-    --signal-ink: #93c5fd;
-    --on-signal: #0b1220;
-    --amber: #e0a743;
-    --clip: #ef7066;
-    --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.7);
+    --paper: #141617;
+    --surface: #1b1e1f;
+    --sunken: #0f1112;
+    --ink: #e6e7e2;
+    --muted: #9ba19c;
+    --line: #2c3032;
+    --line-strong: #6b726d;
+    --signal: #93acd0;
+    --signal-ink: #b3c6e0;
+    --on-signal: #141617;
+    --amber: #d9a54a;
+    --clip: #e27a68;
+    --ok: #5fbf86;
+    --shadow: none;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #10131a;
-  --surface: #171b24;
-  --sunken: #0b0e14;
-  --ink: #e6eaf2;
-  --muted: #8e98a9;
-  --line: #283040;
-  --signal: #60a5fa;
-  --signal-ink: #93c5fd;
-  --on-signal: #0b1220;
-  --amber: #e0a743;
-  --clip: #ef7066;
-  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 16px 40px -20px rgb(0 0 0 / 0.7);
+  --paper: #141617;
+  --surface: #1b1e1f;
+  --sunken: #0f1112;
+  --ink: #e6e7e2;
+  --muted: #9ba19c;
+  --line: #2c3032;
+  --line-strong: #6b726d;
+  --signal: #93acd0;
+  --signal-ink: #b3c6e0;
+  --on-signal: #141617;
+  --amber: #d9a54a;
+  --clip: #e27a68;
+  --ok: #5fbf86;
+  --shadow: none;
 }
 
 *,

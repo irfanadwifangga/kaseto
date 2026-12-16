@@ -59,3 +59,26 @@ it("resynchronizes on focus and discards a health response from before resume", 
   expect(screen.queryByText(t("app.stopped.title"))).toBeNull();
   close.mockRestore();
 });
+
+it("renders the inline brand mark, not the old icon image", async () => {
+  const health: Health = {
+    app: "yt-to-mp3",
+    version: "test",
+    commit: "test",
+    status: "ok",
+    uptime_seconds: 1,
+    spa_built: true,
+    output_dir: "D:/brand",
+    tools: {},
+    queue: { active: 0, queued: 0, capacity: 2 },
+    app_update: { current: "test", update_available: false },
+  };
+  vi.mocked(api.health).mockReset().mockResolvedValue(health);
+  vi.mocked(api.jobs).mockResolvedValue({ jobs: [] });
+  vi.mocked(api.presets).mockResolvedValue({ presets: [] });
+  vi.mocked(api.settings).mockResolvedValue({ settings: [] });
+  const { container } = render(<App />);
+  await screen.findByText("D:/brand");
+  expect(container.querySelector(".brand svg")).not.toBeNull();
+  expect(container.querySelector(".brand img")).toBeNull();
+});

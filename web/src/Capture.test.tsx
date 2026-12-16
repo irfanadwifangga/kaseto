@@ -406,6 +406,20 @@ describe("Capture", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
   });
 
+  it("clears the not-a-link error when a link is pasted", async () => {
+    vi.mocked(api.metadata).mockResolvedValue(metadata());
+    const { user, input } = setup();
+
+    await user.type(input, "lagu favorit gw{Enter}");
+    expect(screen.getByText(t("capture.notALink"))).toBeTruthy();
+
+    await user.click(input);
+    await user.paste(LINK);
+
+    expect(screen.queryByText(t("capture.notALink"))).toBeNull();
+    expect(input.getAttribute("aria-invalid")).not.toBe("true");
+  });
+
   it("accepts a bare youtu.be link", async () => {
     vi.mocked(api.metadata).mockResolvedValue(metadata());
     const { user, input } = setup();

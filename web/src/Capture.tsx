@@ -283,6 +283,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
       return;
     e.preventDefault();
     setUrl(text);
+    setLinkError(null);
     void analyze(text);
   }
 

@@ -474,23 +474,6 @@ select:focus-visible {
   border-top: 1px dashed var(--line);
 }
 
-.preview.is-loading {
-  height: 8.6rem;
-  border-top-style: dashed;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--line) 50%, transparent), transparent)
-    0 1.1rem / 40% calc(100% - 1.1rem) no-repeat;
-  animation: shimmer 1.2s linear infinite;
-}
-
-@keyframes shimmer {
-  from {
-    background-position: -40% 1.1rem;
-  }
-  to {
-    background-position: 140% 1.1rem;
-  }
-}
-
 .preview-body {
   flex: 1;
   min-width: 0;

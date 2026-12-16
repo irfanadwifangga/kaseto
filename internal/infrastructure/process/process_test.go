@@ -114,14 +114,27 @@ func TestTerminateMematikanSeluruhProcessTree(t *testing.T) {
 	}
 	_ = h.Wait()
 
-	// Beri jeda, lalu pastikan detak benar-benar berhenti bertambah.
-	time.Sleep(500 * time.Millisecond)
-	before := heartbeatSize(t, heartbeat)
-	time.Sleep(time.Second)
-	after := heartbeatSize(t, heartbeat)
+	assertHeartbeatStops(t, heartbeat)
+}
 
-	if after != before {
-		t.Errorf("cucu masih hidup: detak bertambah dari %d ke %d", before, after)
+// assertHeartbeatStops menunggu detak diam selama satu detik penuh.
+//
+// Sekali ukur tidak cukup: di runner Windows detak terakhir cucu yang sudah
+// mati bisa baru terbaca belakangan. Cucu yang masih hidup berdetak tiap 50 ms,
+// jadi tidak akan pernah diam selama itu.
+func assertHeartbeatStops(t *testing.T, path string) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		before := heartbeatSize(t, path)
+		time.Sleep(time.Second)
+		after := heartbeatSize(t, path)
+		if after == before {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("cucu masih hidup: detak bertambah dari %d ke %d", before, after)
+		}
 	}
 }
 

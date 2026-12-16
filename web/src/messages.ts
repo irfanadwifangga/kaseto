@@ -16,6 +16,26 @@ export function messageFor(err: unknown, context = t("common.error")): string {
   return t("common.network");
 }
 
+/**
+ * Kode error analisis yang tidak akan berubah bila diulang. Tombol coba lagi
+ * disembunyikan untuk kode ini, karena mengulang hanya memberi hasil sama.
+ */
+const PERMANENT_ANALYZE_ERRORS = new Set([
+  "VIDEO_PRIVATE",
+  "VIDEO_UNAVAILABLE",
+  "GEO_BLOCKED",
+  "AGE_RESTRICTED",
+  "LIVE_NOT_SUPPORTED",
+  "UNSUPPORTED_URL",
+  "INVALID_URL",
+  "PLAYLIST_UNAVAILABLE",
+  "PLAYLIST_SEED_REQUIRED",
+]);
+
+export function isPermanentAnalyzeError(code?: string): boolean {
+  return code !== undefined && PERMANENT_ANALYZE_ERRORS.has(code);
+}
+
 /** Menerjemahkan kode error yang tersimpan pada job. */
 export function messageForCode(code?: string): string {
   if (!code) return "";

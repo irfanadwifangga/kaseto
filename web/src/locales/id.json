@@ -344,5 +344,8 @@
   "jobs.perPage": "Baris per halaman",
   "jobs.pagination": "Halaman antrean",
   "jobs.previous": "Halaman sebelumnya",
-  "jobs.next": "Halaman berikutnya"
+  "jobs.next": "Halaman berikutnya",
+  "capture.readFailed": "Kaseto tidak bisa membaca video ini. Periksa koneksi lalu coba lagi.",
+  "capture.notALink": "Tempel link YouTube (youtube.com atau youtu.be).",
+  "capture.reading": "Membaca video…"
 }

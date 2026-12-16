@@ -373,6 +373,59 @@ describe("Capture", () => {
     await user.click(screen.getByRole("button", { name: t("capture.convert") }));
     expect(api.createJob).toHaveBeenCalledWith(LINK, "wav_pcm16", expect.anything());
   });
+
+  it("hides retry for a video that does not exist", async () => {
+    vi.mocked(api.metadata).mockRejectedValue(new ApiError("VIDEO_UNAVAILABLE", 422));
+    const { user, input } = setup();
+
+    await user.type(input, LINK);
+
+    expect(await screen.findByText(t("error.VIDEO_UNAVAILABLE"))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("capture.retry") })).toBeNull();
+  });
+
+  it("says the video could not be read, not that a download failed", async () => {
+    vi.mocked(api.metadata).mockRejectedValue(new ApiError("DOWNLOAD_FAILED", 502));
+    const { user, input } = setup();
+
+    await user.type(input, LINK);
+
+    expect(await screen.findByText(t("capture.readFailed"))).toBeTruthy();
+    expect(screen.queryByText(t("error.DOWNLOAD_FAILED"))).toBeNull();
+    expect(screen.getByRole("button", { name: t("capture.retry") })).toBeTruthy();
+  });
+
+  it("rejects text that is not a link without calling the server", async () => {
+    vi.mocked(api.metadata).mockClear();
+    const { user, input } = setup();
+
+    await user.type(input, "lagu favorit gw{Enter}");
+
+    expect(screen.getByText(t("capture.notALink"))).toBeTruthy();
+    expect(api.metadata).not.toHaveBeenCalled();
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("accepts a bare youtu.be link", async () => {
+    vi.mocked(api.metadata).mockResolvedValue(metadata());
+    const { user, input } = setup();
+
+    await user.type(input, "  youtu.be/fJ9rUzIMcZQ {Enter}");
+
+    expect(screen.queryByText(t("capture.notALink"))).toBeNull();
+  });
+
+  it("shows the reading title while analysing", async () => {
+    const pending = deferred<Metadata>();
+    vi.mocked(api.metadata).mockReturnValue(pending.promise);
+    const { user, input } = setup();
+
+    await user.click(input);
+    await user.paste(LINK);
+
+    expect(await screen.findByRole("heading", { name: t("capture.reading") })).toBeTruthy();
+    await act(async () => pending.resolve(metadata()));
+  });
 });
 
 it("keeps trim edits after an explicit analysis and submits their exact range", async () => {

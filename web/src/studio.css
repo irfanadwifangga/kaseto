@@ -1299,3 +1299,39 @@ body {
     font-size: 10px;
   }
 }
+
+/* Kerangka pemuatan analisis: meniru tata letak hasil dua kolom. */
+.preview.is-loading .skeleton-media {
+  aspect-ratio: 16 / 9;
+  border-radius: 5px;
+}
+.preview.is-loading .skeleton-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.preview.is-loading .skeleton-bar {
+  height: 32px;
+  border-radius: 5px;
+}
+.preview.is-loading .skeleton-media,
+.preview.is-loading .skeleton-bar {
+  background: linear-gradient(90deg, var(--sunken) 0%, var(--line) 50%, var(--sunken) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview.is-loading .skeleton-media,
+  .preview.is-loading .skeleton-bar {
+    animation: none;
+    background: var(--sunken);
+  }
+}

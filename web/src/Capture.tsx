@@ -24,6 +24,7 @@ import {
   formatHint,
   formatTime,
   messageFor,
+  isPermanentAnalyzeError,
   presetLabel,
 } from "./messages";
 
@@ -92,6 +93,8 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
   // Kode error disimpan terpisah dari teksnya supaya kegagalan karena
   // yt-dlp usang bisa menawarkan pembaruan, bukan sekadar "coba lagi".
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  // Galat validasi tautan di tempat, terpisah dari galat server di atas.
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"analyze" | "queue" | "update" | null>(null);
   // Judul dan artis yang akan ditulis ke tag dan nama berkas. Diisi saran
   // server setiap kali analisis selesai, lalu bebas disunting.
@@ -238,7 +241,13 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
       }
     } catch (err) {
       if (analyzed.current === link) {
-        setError(messageFor(err, t("capture.failed")));
+        // Gagal mengunduh di tahap ini berarti video tidak terbaca, bukan
+        // unduhan yang gagal.
+        setError(
+          err instanceof ApiError && err.code === "DOWNLOAD_FAILED"
+            ? t("capture.readFailed")
+            : messageFor(err, t("capture.failed")),
+        );
         setErrorCode(err instanceof ApiError ? err.code : null);
       }
     } finally {
@@ -279,6 +288,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
 
   function handleChange(value: string) {
     setUrl(value);
+    setLinkError(null);
     if (value.trim() !== analyzed.current) {
       // Pratinjau milik tautan lama tidak boleh ikut terkirim.
       analyzed.current = "";
@@ -313,6 +323,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
 
   function reset() {
     analyzed.current = "";
+    setLinkError(null);
     setResult(null);
     setUrl("");
     setPresetId("");
@@ -385,8 +396,16 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
     <form
       aria-label={t("capture.label")}
       className="capture-row"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        const text = url.trim();
+        // Hanya teks yang jelas bukan tautan yang ditolak; tautan tanpa
+        // skema seperti youtu.be/abc tetap diteruskan ke server.
+        if (text && (/\s/.test(text) || !(text.includes(".") || text.includes("://")))) {
+          setLinkError(t("capture.notALink"));
+          return;
+        }
         void analyze(url);
       }}>
       <label className="url-field-label" htmlFor="capture-url">
@@ -404,7 +423,10 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
           onChange={(e) => handleChange(e.target.value)}
           onPaste={handlePaste}
           placeholder={t("capture.urlPlaceholder")}
-          aria-describedby={ready === false ? undefined : "capture-hint"}
+          aria-describedby={
+            ready === false ? undefined : linkError ? "capture-hint capture-link-error" : "capture-hint"
+          }
+          aria-invalid={linkError ? true : undefined}
           aria-busy={busy === "analyze"}
           disabled={ready === false}
         />
@@ -465,10 +487,20 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
         />
       )}
 
-      {!result && <h2 className="capture-empty-title">{t("capture.emptyTitle")}</h2>}
+      {!result && (
+        <h2 className="capture-empty-title">
+          {busy === "analyze" ? t("capture.reading") : t("capture.emptyTitle")}
+        </h2>
+      )}
       <p id="capture-hint" className="hint" role="status">
         {status}
       </p>
+
+      {linkError && (
+        <p id="capture-link-error" className="alert small" role="alert">
+          {linkError}
+        </p>
+      )}
 
       {error && (
         <div className="alert capture-error" role="alert">
@@ -481,7 +513,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
               disabled={busy !== null}>
               {t("capture.updateYtdlp")}
             </button>
-          ) : (
+          ) : isPermanentAnalyzeError(errorCode ?? undefined) ? null : (
             <button
               type="button"
               className="btn small"
@@ -493,7 +525,16 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
         </div>
       )}
 
-      {busy === "analyze" && <div className="preview is-loading" aria-hidden="true" />}
+      {busy === "analyze" && (
+        <div className="preview is-loading" aria-hidden="true">
+          <div className="skeleton-media" />
+          <div className="skeleton-fields">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="skeleton-bar" />
+            ))}
+          </div>
+        </div>
+      )}
 
       {result && (
         <div className="preview">

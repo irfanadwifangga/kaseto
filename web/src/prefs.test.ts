@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.mocked(api.updateSettings).mockResolvedValue({ settings: [] });
 });
 
-it("applies the stored preferences without writing them back", () => {
+it("applies the stored preferences without writing them back", async () => {
   hydratePrefs(
     stored({
       ui_theme: "dark",
@@ -57,7 +57,7 @@ it("applies the stored preferences without writing them back", () => {
   expect(api.updateSettings).not.toHaveBeenCalled();
 });
 
-it("keeps a choice made before hydration", () => {
+it("keeps a choice made before hydration", async () => {
   chooseTheme("light");
   chooseLocale("en");
   chooseView("list");
@@ -67,19 +67,23 @@ it("keeps a choice made before hydration", () => {
   expect(currentView()).toBe("list");
 });
 
-it("writes each user change through, sending the system theme explicitly", () => {
+it("writes each user change through, sending the system theme explicitly", async () => {
   chooseTheme("system");
   chooseLocale("id");
   chooseView("grid");
   dismissVersion("0.6.0");
   markSeen("0.5.0");
-  expect(vi.mocked(api.updateSettings).mock.calls.map(([values]) => values)).toEqual([
-    { ui_theme: "system" },
-    { ui_locale: "id" },
-    { ui_view: "grid" },
-    { ui_dismissed_version: "0.6.0" },
-    { ui_seen_version: "0.5.0" },
-  ]);
+  await vi.waitFor(() =>
+    expect(
+      vi.mocked(api.updateSettings).mock.calls.map(([values]) => values),
+    ).toEqual([
+      { ui_theme: "system" },
+      { ui_locale: "id" },
+      { ui_view: "grid" },
+      { ui_dismissed_version: "0.6.0" },
+      { ui_seen_version: "0.5.0" },
+    ]),
+  );
 });
 
 it("keeps the choice when the write fails", async () => {

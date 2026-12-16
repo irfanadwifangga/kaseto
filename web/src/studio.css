@@ -413,8 +413,14 @@
   text-align: left;
   font-size: 12px;
 }
+/* Cukup untuk "MP3 · Max — 320 kbps" dalam satu baris. */
 .queue-table th:nth-child(2) {
-  width: 130px;
+  width: 180px;
+}
+.queue-table.is-list td:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .queue-table th:nth-child(3) {
   width: 96px;
@@ -1218,6 +1224,54 @@ body {
   overflow-wrap: anywhere;
   font-size: 13px;
 }
+/* Halaman muat di area: kolom dan tinggi sampul datang dari gridLayout.ts. */
+.queue-table.is-grid.is-fitted tbody {
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+}
+.queue-table.is-grid.is-fitted .queue-title .cover {
+  aspect-ratio: auto;
+  height: var(--cover-h);
+}
+/* Jendela pendek: nama berkas disembunyikan, status dan tombol berbagi baris. */
+.queue-table.is-grid.is-compact tr {
+  row-gap: 4px;
+  padding-bottom: 6px;
+}
+.queue-table.is-grid.is-compact .queue-title {
+  gap: 6px;
+}
+.queue-table.is-grid.is-compact .queue-file {
+  display: none;
+}
+.queue-table.is-grid.is-compact .queue-title strong {
+  -webkit-line-clamp: 1;
+}
+.queue-table.is-grid.is-compact td:is(:nth-child(5), :nth-child(6)) {
+  grid-area: 3 / 1 / 4 / -1;
+  align-self: center;
+  min-width: 0;
+}
+.queue-table.is-grid.is-compact td:nth-child(5) {
+  justify-self: start;
+}
+.queue-table.is-grid.is-compact td:nth-child(6) {
+  justify-self: end;
+}
+.queue-table.is-grid.is-compact .queue-actions {
+  min-width: 0;
+}
+/* Label tombol folder tetap terbaca pembaca layar; yang terlihat ikonnya. */
+.queue-table.is-grid.is-compact .queue-actions .btn:has(svg) {
+  gap: 0;
+  font-size: 0;
+}
+.queue-table.is-grid.is-compact .queue-actions .btn svg {
+  width: 14px;
+  height: 14px;
+}
+.queue-table.is-grid .queue-actions {
+  justify-content: flex-end;
+}
 .queue-table.is-grid .job-progress progress {
   flex: 1;
   min-width: 0;
@@ -1552,21 +1606,138 @@ a.btn {
   align-items: flex-start;
   gap: 8px;
 }
-.update-log details {
+.update-log ul {
   align-self: stretch;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.update-log summary {
-  cursor: pointer;
+.update-log li {
+  border-bottom: 1px solid var(--line);
+}
+.update-log li button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 4px;
+  border: 0;
+  background: transparent;
   font-size: 13px;
   font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
-.update-log summary .hint {
-  margin-left: 8px;
+.update-log li button:hover {
+  background: var(--sunken);
+}
+.update-log li .hint {
   font-size: 12px;
   font-weight: 400;
 }
-.update-log details > :not(summary) {
+.update-log li svg {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--muted);
+}
+.update-log > .btn {
+  align-self: flex-end;
+}
+/* Hasil dan error cek muncul di bawah tombolnya, di sisi yang sama. */
+.update-log > .check-result,
+.tools-check ~ .check-result {
+  align-self: flex-end;
+  width: fit-content;
+  margin-left: auto;
+  text-align: right;
+}
+.release-installed {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.check-result {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.check-result p {
+  margin: 0;
+}
+.check-result:empty {
+  display: none;
+}
+.release-modal .utility-body > * {
+  margin-block: 0 12px;
+}
+.release-notes a {
+  color: var(--signal-ink);
+}
+.release-notes table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.release-notes th,
+.release-notes td {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+}
+/* Konfirmasi: ikon di atas, isi di tengah, tombol sejajar. */
+.utility-modal.confirm-modal {
+  width: min(420px, calc(100vw - 32px));
+  text-align: center;
+}
+.utility-modal.confirm-modal[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px 18px;
+}
+.confirm-modal .sheet-head {
+  justify-content: center;
+  padding: 0;
+  border: 0;
+}
+.confirm-modal .sheet-head .icon-btn {
+  display: none;
+}
+.confirm-modal .utility-body {
+  display: contents;
+}
+.confirm-icon {
+  order: -1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--clip) 12%, transparent);
+  color: var(--clip);
+}
+.confirm-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.confirm-message {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.confirm-message p {
+  margin: 0;
+  color: var(--muted);
+}
+.confirm-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
 }

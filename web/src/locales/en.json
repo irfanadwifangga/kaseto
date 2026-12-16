@@ -361,5 +361,16 @@
   "jobs.next": "Next page",
   "jobs.view": "View",
   "jobs.viewList": "List view",
-  "jobs.viewGrid": "Grid view"
+  "jobs.viewGrid": "Grid view",
+  "history.confirmTitle": "Remove this download?",
+  "history.confirmDeleteNoFile": "It only disappears from this list.",
+  "app.quitTitle": "Quit Kaseto?",
+  "app.quitBody": "The app stops running. Open it again to continue.",
+  "app.quitBusy": "Unfinished downloads: {count}. They will be interrupted.",
+  "check.upToDate": "No new version. Kaseto {version} and the tools are up to date.",
+  "check.appAvailable": "Kaseto {version} is available.",
+  "check.toolAvailable": "New version of {name}: {version}. Update it under Settings, Tools.",
+  "check.incomplete": "Could not check: {parts}. Try again later.",
+  "updateLog.installed": "Installed",
+  "check.releaseList": "release notes"
 }

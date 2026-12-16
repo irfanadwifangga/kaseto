@@ -184,6 +184,8 @@ button {
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
+  /* Tanpa ini padding bawaan button mendorong ikon di tombol kecil. */
+  padding: 0;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -1288,6 +1290,8 @@ select:focus-visible {
 }
 
 .toast-actions {
+  /* Isi toast rata atas; tombolnya di tengah tinggi toast. */
+  align-self: center;
   display: flex;
   align-items: center;
   gap: 0.2rem;

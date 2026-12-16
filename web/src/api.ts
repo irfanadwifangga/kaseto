@@ -309,6 +309,8 @@ export interface ToolsPayload {
   checked_at?: string;
   /** Instalasi yang sedang berjalan per nama tool; kosong bila tidak ada. */
   progress: Record<string, ToolProgress>;
+  /** Bagian yang gagal pada cek terakhir: nama tool, nama app, atau "releases". */
+  check_failed?: string[];
 }
 
 export interface ToolProgress {

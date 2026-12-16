@@ -1,7 +1,9 @@
 import { Select } from "./Select";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, downloadFile, isTerminal, updateYtdlpAndRetry, type Job, type Preset } from "./api";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Cover } from "./Cover";
+import { gridLayout } from "./gridLayout";
 import {
   BrandMark,
   CheckIcon,
@@ -153,6 +155,18 @@ export function JobsTable({
     searchRef.current?.focus();
   }
   const grid = view === "grid";
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() =>
+      setArea({ width: element.clientWidth, height: element.clientHeight }),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const fit = grid ? gridLayout(area.width, area.height, pageSize) : null;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const firstPage = Math.max(1, Math.min(page - 2, pages - 4));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => firstPage + i);
@@ -257,13 +271,20 @@ export function JobsTable({
       )}
       {/* --page-size dipakai CSS untuk membagi tinggi area menjadi tinggi baris. */}
       <div
+        ref={scrollRef}
         className="queue-table-scroll"
         aria-busy={loading}
-        style={{ "--page-size": pageSize } as CSSProperties}>
+        style={
+          {
+            "--page-size": pageSize,
+            "--grid-columns": fit?.columns,
+            "--cover-h": fit ? `${fit.coverHeight}px` : undefined,
+          } as CSSProperties
+        }>
         {/* Grid memakai elemen yang sama dengan daftar supaya baris tidak dipasang
             ulang (stream dan konfirmasi hapus bertahan); hanya CSS dan role beda. */}
         <table
-          className={`queue-table ${grid ? "is-grid" : "is-list"}`}
+          className={`queue-table ${grid ? "is-grid" : "is-list"}${fit ? " is-fitted" : ""}${fit?.compact ? " is-compact" : ""}`}
           role={grid ? "presentation" : undefined}>
           {!grid && (
             <thead>
@@ -388,9 +409,6 @@ function JobRow({
   useEffect(() => {
     if (stream.done) onChanged();
   }, [stream.done, onChanged]);
-  useEffect(() => {
-    setConfirm(false);
-  }, [job.id]);
   async function run(action: () => Promise<unknown>) {
     if (busyRef.current) return;
     busyRef.current = true;
@@ -418,7 +436,7 @@ function JobRow({
           <Cover sourceKey={job.source_key} state={status === "completed" ? "done" : "dim"} />
           <div>
             <strong title={title}>{title}</strong>
-            {job.file_name && <span className="hint">{job.file_name}</span>}
+            {job.file_name && <span className="hint queue-file">{job.file_name}</span>}
             {error && connected && (
               <span className="item-error" role="alert">
                 {error}
@@ -431,7 +449,9 @@ function JobRow({
           </div>
         </div>
       </td>
-      <td>{preset ? presetFullLabel(preset) : job.preset_id}</td>
+      <td title={preset ? presetFullLabel(preset) : job.preset_id}>
+        {preset ? presetFullLabel(preset) : job.preset_id}
+      </td>
       <td className="mono">{job.duration_ms ? formatDuration(job.duration_ms) : "—"}</td>
       <td className="mono" title={job.file_size_bytes ? undefined : t("estimate.hint")}>
         {job.file_size_bytes
@@ -476,33 +496,6 @@ function JobRow({
               <CloseIcon />
               {t("queue.cancel")}
             </button>
-          ) : confirm ? (
-            <>
-              <span>{t("history.confirmDelete")}</span>
-              <button
-                type="button"
-                className="btn small"
-                disabled={busy}
-                onClick={() => void run(() => api.deleteJob(job.id))}>
-                {t("history.removeOnly")}
-              </button>
-              {hasFile && (
-                <button
-                  type="button"
-                  className="btn danger small"
-                  disabled={busy}
-                  onClick={() => void run(() => api.deleteJob(job.id, true))}>
-                  {t("history.removeWithFile")}
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn small"
-                disabled={busy}
-                onClick={() => setConfirm(false)}>
-                {t("history.confirmNo")}
-              </button>
-            </>
           ) : (
             <>
               {hasFile && (
@@ -557,12 +550,51 @@ function JobRow({
                 disabled={busy}
                 title={t("history.delete")}
                 aria-label={t("history.delete")}
+                aria-haspopup="dialog"
                 onClick={() => setConfirm(true)}>
                 <TrashIcon />
               </button>
             </>
           )}
         </div>
+        {confirm && isTerminal(status) && (
+          <ConfirmDialog
+            title={t("history.confirmTitle")}
+            icon={<TrashIcon />}
+            busy={busy}
+            onCancel={() => setConfirm(false)}
+            actions={
+              hasFile ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => void run(() => api.deleteJob(job.id))}>
+                    {t("history.removeOnly")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn danger"
+                    disabled={busy}
+                    onClick={() => void run(() => api.deleteJob(job.id, true))}>
+                    {t("history.removeWithFile")}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={busy}
+                  onClick={() => void run(() => api.deleteJob(job.id))}>
+                  {t("history.confirmYes")}
+                </button>
+              )
+            }>
+            <strong>{title}</strong>
+            <p>{t(hasFile ? "history.confirmDeleteWithFile" : "history.confirmDeleteNoFile")}</p>
+          </ConfirmDialog>
+        )}
       </td>
     </tr>
   );

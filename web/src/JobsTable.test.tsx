@@ -1,3 +1,4 @@
+import { stubDialog } from "./test/dialog";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { api, ApiError, type Job } from "./api";
@@ -28,6 +29,8 @@ beforeEach(() => {
   localStorage.clear();
   resetPrefs();
 });
+
+stubDialog();
 
 it("queries the server for search and numbered pages", async () => {
   vi.mocked(api.jobsPage).mockImplementation(async (params) => ({
@@ -194,7 +197,7 @@ it("adds no row alert while disconnected", async () => {
   await screen.findByText("Recording");
   fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: t("history.removeOnly") }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: t("history.confirmYes") }));
   });
   expect(screen.queryByRole("alert")).toBeNull();
 
@@ -274,9 +277,9 @@ it("confirms a delete from a grid card", async () => {
   render(<JobsTable presets={[]} />);
   const card = within(await screen.findByRole("listitem"));
   fireEvent.click(card.getByRole("button", { name: t("history.delete") }));
-  expect(card.getByText(t("history.confirmDelete"))).toBeTruthy();
+  expect(screen.getByRole("dialog", { name: t("history.confirmTitle") })).toBeTruthy();
   await act(async () => {
-    fireEvent.click(card.getByRole("button", { name: t("history.removeOnly") }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: t("history.confirmYes") }));
   });
   expect(api.deleteJob).toHaveBeenCalledWith("one");
 });
@@ -289,7 +292,7 @@ it("keeps row state when the view changes", async () => {
   await screen.findByText("Recording");
   fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
   fireEvent.click(viewButton("grid"));
-  expect(screen.getByText(t("history.confirmDelete"))).toBeTruthy();
+  expect(screen.getByRole("dialog", { name: t("history.confirmTitle") })).toBeTruthy();
 });
 
 it("follows the stored queue view once it is loaded", async () => {
@@ -302,4 +305,26 @@ it("follows the stored queue view once it is loaded", async () => {
   expect(
     screen.getByRole("button", { name: t("jobs.viewGrid") }).getAttribute("aria-pressed"),
   ).toBe("true");
+});
+
+it("offers to delete the file too, and cancel keeps the job", async () => {
+  vi.mocked(api.deleteJob).mockReset();
+  vi.mocked(api.jobsPage).mockImplementation(
+    page([{ ...job, status: "completed", file_id: "file-1", error_code: undefined }]),
+  );
+  render(<JobsTable presets={[]} />);
+  await screen.findByText("Recording");
+  fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.click(dialog.getByRole("button", { name: t("history.confirmNo") }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(api.deleteJob).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
+  await act(async () => {
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: t("history.removeWithFile") }),
+    );
+  });
+  expect(api.deleteJob).toHaveBeenCalledWith("one", true);
 });

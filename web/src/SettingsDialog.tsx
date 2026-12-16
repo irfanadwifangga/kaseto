@@ -22,6 +22,7 @@ import { ToolProgressBar } from "./ToolProgressBar";
 import { useToolProgress } from "./toolInstall";
 import { chooseLocale, chooseTheme, currentTheme, usePrefs } from "./prefs";
 import { UpdateLog } from "./UpdateLog";
+import { CheckResult, useUpdateCheck } from "./useUpdateCheck";
 
 export type SettingsSection =
   | "storage"
@@ -169,7 +170,10 @@ export function SettingsDialog({ section, health, presets, onClose, onChanged }:
       ref={dialogRef}
       className="settings"
       aria-labelledby="settings-title"
-      onClose={onClose}
+      onClose={(e) => {
+        // Modal di dalam setelan juga memancarkan "close"; itu bukan urusan sini.
+        if (e.target === e.currentTarget) onClose();
+      }}
       onClick={(e) => {
         // Klik pada backdrop menutup dialog; klik di dalam lembar tidak.
         if (e.target === e.currentTarget) onClose();
@@ -226,7 +230,11 @@ export function SettingsDialog({ section, health, presets, onClose, onChanged }:
 
               {g.id === "tools" && <ToolsPanel health={health} onChanged={onChanged} />}
               {g.id === "display" && <DisplayPanel />}
-              {g.id === "updates" && <UpdateLog open={open} onChanged={onChanged} />}
+              {g.id === "updates" && <UpdateLog
+                  open={open}
+                  current={health?.app_update.current}
+                  onChanged={onChanged}
+                />}
               {g.id === "about" && <AboutPanel health={health} onChanged={onChanged} />}
             </section>
           ))}
@@ -543,14 +551,15 @@ function PathControl({ id, value, describedBy, onChange }: PathProps) {
 /* Panel non-setelan ---------------------------------------------------- */
 
 function ToolsPanel({ health, onChanged }: { health: Health | null; onChanged: () => void }) {
-  // Kunci tindakan yang sedang berjalan: nama tool, atau "check". Beberapa
+  // Kunci tindakan yang sedang berjalan: nama tool. Beberapa
   // tool boleh dipasang bersamaan, misalnya yt-dlp selagi FFmpeg yang jauh
   // lebih besar masih diunduh; server mengunci per tool.
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [checkedAt, setCheckedAt] = useState<string | undefined>();
 
-  const installing = [...busy].some((k) => k !== "check");
+  const update = useUpdateCheck(t("tools.checkFailed"));
+  const installing = busy.size > 0;
 
   const progress = useToolProgress(installing);
 
@@ -560,6 +569,13 @@ function ToolsPanel({ health, onChanged }: { health: Health | null; onChanged: (
       .then((res) => setCheckedAt(res.checked_at))
       .catch(() => setCheckedAt(undefined));
   }, []);
+
+  async function check() {
+    const res = await update.check();
+    if (!res) return;
+    setCheckedAt(res.checked_at);
+    onChanged();
+  }
 
   async function run(key: string, failure: string, fn: () => Promise<{ checked_at?: string }>) {
     setBusy((prev) => new Set(prev).add(key));
@@ -629,11 +645,12 @@ function ToolsPanel({ health, onChanged }: { health: Health | null; onChanged: (
         <button
           type="button"
           className="btn small"
-          disabled={busy.has("check")}
-          onClick={() => void run("check", t("tools.checkFailed"), () => api.checkToolUpdates())}>
-          {busy.has("check") ? t("tools.checking") : t("tools.checkNow")}
+          disabled={update.checking}
+          onClick={() => void check()}>
+          {update.checking ? t("tools.checking") : t("tools.checkNow")}
         </button>
       </div>
+      <CheckResult result={update.result} error={update.error} onDismiss={update.dismiss} />
     </>
   );
 }
@@ -735,22 +752,12 @@ function DisplayPanel() {
 }
 
 function AboutPanel({ health, onChanged }: { health: Health | null; onChanged: () => void }) {
-  const [checking, setChecking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const manual = useUpdateCheck(t("tools.checkFailed"));
 
   // Versi terbaru bisa belum diketahui, misalnya tepat setelah memasang
   // versi baru; pengguna tidak perlu menunggu cek otomatis berikutnya.
   async function check() {
-    setChecking(true);
-    setError(null);
-    try {
-      await api.checkToolUpdates();
-      onChanged();
-    } catch (err) {
-      setError(messageFor(err, t("tools.checkFailed")));
-    } finally {
-      setChecking(false);
-    }
+    if (await manual.check()) onChanged();
   }
 
   if (!health) return null;
@@ -770,14 +777,13 @@ function AboutPanel({ health, onChanged }: { health: Health | null; onChanged: (
         {!update.latest ? (
           <>
             {t("settings.about.unknown")}{" "}
-            <button type="button" className="link" onClick={() => void check()} disabled={checking}>
-              {checking ? t("tools.checking") : t("tools.checkNow")}
+            <button
+              type="button"
+              className="link"
+              onClick={() => void check()}
+              disabled={manual.checking}>
+              {manual.checking ? t("tools.checking") : t("tools.checkNow")}
             </button>
-            {error && (
-              <span className="alert small" role="alert">
-                {error}
-              </span>
-            )}
           </>
         ) : update.update_available && update.release_url ? (
           <a href={update.release_url} target="_blank" rel="noopener noreferrer">
@@ -786,6 +792,7 @@ function AboutPanel({ health, onChanged }: { health: Health | null; onChanged: (
         ) : (
           update.latest
         )}
+        <CheckResult result={manual.result} error={manual.error} onDismiss={manual.dismiss} />
       </dd>
       <dt>{t("settings.about.commit")}</dt>
       <dd className="mono">{health.commit}</dd>

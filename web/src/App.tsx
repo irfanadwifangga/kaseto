@@ -5,6 +5,7 @@ import { SetupCard } from "./SetupCard";
 import { BrandMark, GearIcon, TerminalIcon, FolderIcon, PowerIcon } from "./icons";
 import { t, locale, type Locale } from "./i18n";
 import { JobsTable } from "./JobsTable";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Modal } from "./Modal";
 import { LogsPanel } from "./LogsPanel";
 import { newlyFinished, pendingIds } from "./jobList";
@@ -54,6 +55,7 @@ export function App() {
   const [setupOpen, setSetupOpen] = useState(false);
   const closeSetup = useCallback(() => setSetupOpen(false), []);
   const [quitting, setQuitting] = useState(false);
+  const [confirmQuit, setConfirmQuit] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   useHydratePrefs(health);
@@ -239,6 +241,7 @@ export function App() {
       window.close();
     } catch (err) {
       setQuitting(false);
+      setConfirmQuit(false);
       setError(messageFor(err));
     }
   }
@@ -362,7 +365,8 @@ export function App() {
             data-tooltip={t("app.quit")}
             disabled={quitting}
             aria-busy={quitting}
-            onClick={() => void handleQuit()}>
+            aria-haspopup="dialog"
+            onClick={() => setConfirmQuit(true)}>
             <PowerIcon />
           </button>
         </div>
@@ -473,6 +477,25 @@ export function App() {
         </Modal>
       )}
       <Toasts toasts={toasts} onDismiss={dismissToast} />
+      {confirmQuit && (
+        <ConfirmDialog
+          title={t("app.quitTitle")}
+          icon={<PowerIcon />}
+          busy={quitting}
+          onCancel={() => setConfirmQuit(false)}
+          actions={
+            <button
+              type="button"
+              className="btn danger"
+              disabled={quitting}
+              onClick={() => void handleQuit()}>
+              {t("app.quit")}
+            </button>
+          }>
+          {active.length > 0 && <strong>{t("app.quitBusy", { count: active.length })}</strong>}
+          <p>{t("app.quitBody")}</p>
+        </ConfirmDialog>
+      )}
       <UpdateModal health={health} toolsReady={toolsReady} blocked={showSetup} />
 
       <SettingsDialog

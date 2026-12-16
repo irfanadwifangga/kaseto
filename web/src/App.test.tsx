@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { stubDialog } from "./test/dialog";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { api, ApiError, type Health } from "./api";
 import { App } from "./App";
@@ -19,6 +20,13 @@ vi.mock("./api", async (original) => ({
 vi.mock("./Capture", () => ({ Capture: () => null }));
 vi.mock("./JobsTable", () => ({ JobsTable: () => null }));
 vi.mock("./SettingsDialog", () => ({ SettingsDialog: () => null }));
+
+stubDialog();
+
+function confirmQuit() {
+  const dialog = within(screen.getByRole("dialog", { name: t("app.quitTitle") }));
+  fireEvent.click(dialog.getByRole("button", { name: t("app.quit") }));
+}
 
 it("resynchronizes on focus and discards a health response from before resume", async () => {
   const health: Health = {
@@ -62,6 +70,8 @@ it("resynchronizes on focus and discards a health response from before resume", 
   const close = vi.spyOn(window, "close").mockImplementation(() => {});
   vi.mocked(api.shutdown).mockResolvedValue({ status: "ok" });
   fireEvent.click(screen.getByRole("button", { name: t("app.quit") }));
+  expect(api.shutdown).not.toHaveBeenCalled();
+  confirmQuit();
   await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
   expect(api.shutdown).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(t("app.stopped.title"))).toBeNull();
@@ -173,6 +183,7 @@ it("does not claim to be reconnecting when the session expired or quitting faile
   const status = () => container.querySelector(".connection-status")!;
 
   fireEvent.click(screen.getByRole("button", { name: t("app.quit") }));
+  confirmQuit();
   await screen.findByRole("alert");
   expect(status().classList.contains("is-reconnecting")).toBe(false);
   expect(status().textContent).toBe(t("app.connected"));

@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { api, ApiError, type Release, type Setting } from "./api";
+import { api, ApiError, type Release, type Health, type Setting } from "./api";
 import { dateLocale, setLocale, t } from "./i18n";
 import { resetPrefs } from "./prefs";
 import { SettingsDialog } from "./SettingsDialog";
@@ -19,6 +19,7 @@ vi.mock("./api", async (original) => ({
     updateSettings: vi.fn(),
     tools: vi.fn(),
     releases: vi.fn(),
+    health: vi.fn(),
     checkToolUpdates: vi.fn(),
   },
 }));
@@ -58,6 +59,9 @@ beforeEach(() => {
   vi.mocked(api.settings).mockResolvedValue({ settings: [] });
   vi.mocked(api.tools).mockResolvedValue({ tools: {}, progress: {} });
   vi.mocked(api.releases).mockResolvedValue({ releases: [] });
+  vi.mocked(api.health).mockResolvedValue({
+    app_update: { current: "0.6.0", latest: "0.6.0", update_available: false },
+  } as Health);
   vi.mocked(api.updateSettings).mockResolvedValue({ settings: [] });
 });
 
@@ -90,30 +94,28 @@ it("writes the chosen theme through, including the system theme", async () => {
   );
 });
 
-it("lists the last releases with only the newest expanded", async () => {
+it("lists the last releases and opens the notes in a modal", async () => {
   const versions = Array.from({ length: 11 }, (_, i) => `0.${20 - i}.0`);
-  vi.mocked(api.releases).mockResolvedValue({
-    releases: versions.map(release),
-  });
+  vi.mocked(api.releases).mockResolvedValue({ releases: versions.map(release) });
   const { container } = open();
-  await screen.findByText("Notes of 0.20.0");
-  const entries = [
-    ...container.querySelectorAll<HTMLDetailsElement>(".update-log details"),
-  ];
-  expect(entries.map((entry) => entry.open)).toEqual([
-    true,
-    ...Array(9).fill(false),
-  ]);
-  const newest = within(entries[0]!);
-  expect(
-    newest.getByText(t("updateLog.version", { version: "0.20.0" })),
-  ).toBeTruthy();
+  const newest = await screen.findByText(t("updateLog.version", { version: "0.20.0" }));
+  expect(container.querySelectorAll(".update-log li")).toHaveLength(10);
+  expect(screen.queryByText("Notes of 0.20.0")).toBeNull();
+
+  fireEvent.click(newest.closest("button")!);
+  const modal = within(
+    screen.getByRole("dialog", {
+      name: t("updateLog.version", { version: "0.20.0" }),
+      hidden: true,
+    }),
+  );
+  expect(modal.getByText("Notes of 0.20.0")).toBeTruthy();
   const date = new Date("2026-12-17T08:00:00Z").toLocaleDateString(dateLocale, {
     year: "numeric",
     month: "long",
     day: "numeric",
   });
-  expect(newest.getByText(date)).toBeTruthy();
+  expect(modal.getByText(date)).toBeTruthy();
 });
 
 it("checks now, then reloads the list", async () => {
@@ -127,8 +129,24 @@ it("checks now, then reloads the list", async () => {
   fireEvent.click(
     screen.getByRole("button", { name: t("updateLog.checkNow") }),
   );
-  expect(await screen.findByText("Notes of 0.6.0")).toBeTruthy();
+  expect(await screen.findByText(t("updateLog.version", { version: "0.6.0" }))).toBeTruthy();
+  expect(screen.getByText(t("check.upToDate", { version: "0.6.0" }))).toBeTruthy();
   expect(api.checkToolUpdates).toHaveBeenCalledTimes(1);
+});
+
+it("marks the installed release", async () => {
+  vi.mocked(api.releases).mockResolvedValue({ releases: [release("0.6.0"), release("0.5.0")] });
+  render(
+    <SettingsDialog
+      section="updates"
+      health={{ tools: {}, app_update: { current: "0.5.0", update_available: false } } as never}
+      presets={[]}
+      onClose={() => {}}
+      onChanged={() => {}}
+    />,
+  );
+  const label = await screen.findByText(t("updateLog.installed"));
+  expect(label.closest("button")!.textContent).toContain("0.5.0");
 });
 
 it("reports a failed check", async () => {
@@ -141,8 +159,8 @@ it("reports a failed check", async () => {
     screen.getByRole("button", { name: t("updateLog.checkNow") }),
   );
   await waitFor(() =>
-    expect(screen.getByRole("alert").textContent).toBe(
-      t("error.TOOL_UPDATE_CHECK_FAILED"),
-    ),
+    expect(screen.getByRole("alert").textContent).toContain(t("error.TOOL_UPDATE_CHECK_FAILED")),
   );
+  fireEvent.click(screen.getByRole("button", { name: t("toast.close") }));
+  expect(screen.queryByRole("alert")).toBeNull();
 });

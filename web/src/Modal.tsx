@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CloseIcon } from "./icons";
 import { t } from "./i18n";
 
@@ -25,7 +26,8 @@ export function Modal({
       previous?.focus();
     };
   }, []);
-  return (
+  // Di body supaya gaya dan klik pemanggil (baris tabel, setelan) tidak terbawa.
+  return createPortal(
     <dialog
       ref={ref}
       className={className ? `utility-modal ${className}` : "utility-modal"}
@@ -49,6 +51,7 @@ export function Modal({
         </button>
       </header>
       <div className="utility-body">{children}</div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

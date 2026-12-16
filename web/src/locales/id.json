@@ -361,5 +361,16 @@
   "jobs.next": "Halaman berikutnya",
   "jobs.view": "Tampilan",
   "jobs.viewList": "Tampilan daftar",
-  "jobs.viewGrid": "Tampilan grid"
+  "jobs.viewGrid": "Tampilan grid",
+  "history.confirmTitle": "Hapus unduhan ini?",
+  "history.confirmDeleteNoFile": "Hanya hilang dari daftar ini.",
+  "app.quitTitle": "Keluar dari Kaseto?",
+  "app.quitBody": "Aplikasi berhenti berjalan. Buka lagi untuk melanjutkan.",
+  "app.quitBusy": "Unduhan belum selesai: {count}. Semuanya akan terhenti.",
+  "check.upToDate": "Belum ada versi baru. Kaseto {version} dan tool sudah yang terbaru.",
+  "check.appAvailable": "Kaseto {version} sudah tersedia.",
+  "check.toolAvailable": "Ada versi baru {name}: {version}. Perbarui di Setelan, Tool.",
+  "check.incomplete": "Gagal mengecek: {parts}. Coba lagi nanti.",
+  "updateLog.installed": "Terpasang",
+  "check.releaseList": "catatan rilis"
 }

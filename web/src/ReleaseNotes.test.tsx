@@ -41,8 +41,29 @@ it("renders headings, bullets, paragraphs, bold and code as elements only", () =
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(container.querySelector("strong")!.textContent).toBe("Bold");
   expect(container.querySelector("code")!.textContent).toBe("code");
-  expect(container.querySelector("img, a")).toBeNull();
+  expect(container.querySelector("img, script")).toBeNull();
+  expect(container.querySelector("a")!.getAttribute("href")).toBe("https://example.com");
   expect(container.querySelector("p")!.textContent).toBe(
-    "Plain <img src=x onerror=alert(1)> [link](https://example.com) continued line",
+    "Plain <img src=x onerror=alert(1)> link continued line",
   );
+});
+
+it("renders tables, nested bullets and https links, but no other links", () => {
+  const { container } = render(
+    <ReleaseNotes
+      notes={[
+        "| Platform | File |",
+        "| --- | --- |",
+        "| Windows | `setup.exe` |",
+        "",
+        "- Parent",
+        "  - Child",
+        "- [Docs](https://example.test/docs) and [bad](javascript:alert(1))",
+      ].join("\n")}
+    />,
+  );
+  expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+  expect(container.querySelector("li ul li")?.textContent).toBe("Child");
+  const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+  expect(links).toEqual(["https://example.test/docs"]);
 });

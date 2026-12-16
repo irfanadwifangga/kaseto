@@ -20,18 +20,47 @@ export function notesSection(body: string, language: Locale): string {
   return lines.join("\n").trim();
 }
 
-/** Hanya **tebal** dan `kode`; tautan dan HTML sengaja tetap teks biasa. */
+/** **tebal**, `kode`, dan tautan https. HTML tetap teks biasa. */
+const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/[^\s)]+\)|https:\/\/[^\s)]*[^\s).,:;])/;
+
+function link(href: string, label: ReactNode, key: number): ReactNode {
+  return (
+    <a key={key} href={href} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
+}
+
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) => {
+  return text.split(INLINE).map((part, i) => {
     if (part.length > 4 && part.startsWith("**") && part.endsWith("**"))
       return <strong key={i}>{inline(part.slice(2, -2))}</strong>;
     if (part.length > 2 && part.startsWith("`") && part.endsWith("`"))
       return <code key={i}>{part.slice(1, -1)}</code>;
+    const named = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(part);
+    if (named) return link(named[2]!, inline(named[1]!), i);
+    // Hanya potongan hasil pemisahan (indeks ganjil) yang pasti URL utuh.
+    if (i % 2 === 1 && part.startsWith("https://")) return link(part, part, i);
     return part;
   });
 }
 
-type Block = { kind: "heading" | "paragraph"; text: string } | { kind: "list"; items: string[] };
+interface Item {
+  text: string;
+  children: string[];
+}
+
+type Block =
+  | { kind: "heading" | "paragraph"; text: string }
+  | { kind: "list"; items: Item[] }
+  | { kind: "table"; rows: string[][] };
+
+function cells(line: string): string[] {
+  return line
+    .replace(/^\||\|$/g, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
 
 function parse(notes: string): Block[] {
   const blocks: Block[] = [];
@@ -46,11 +75,22 @@ function parse(notes: string): Block[] {
     } else if (heading) {
       blocks.push({ kind: "heading", text: heading[1]! });
       open = null;
+    } else if (text.startsWith("|")) {
+      const row = cells(text);
+      if (open?.kind !== "table") blocks.push((open = { kind: "table", rows: [row] }));
+      // Baris pemisah di bawah kepala tabel tidak punya isi.
+      else if (!row.every((cell) => /^:?-+:?$/.test(cell))) open.rows.push(row);
     } else if (bullet) {
-      if (open?.kind === "list") open.items.push(bullet[1]!);
-      else blocks.push((open = { kind: "list", items: [bullet[1]!] }));
+      // Hash commit 40 karakter dari changelog otomatis cukup 7 karakter.
+      const content = bullet[1]!.replace(/^([0-9a-f]{7})[0-9a-f]{33}\b/, "$1");
+      if (open?.kind !== "list") blocks.push((open = { kind: "list", items: [] }));
+      const parent = open.items[open.items.length - 1];
+      if (/^\s{2,}/.test(line) && parent) parent.children.push(content);
+      else open.items.push({ text: content, children: [] });
     } else if (open?.kind === "list") {
-      open.items[open.items.length - 1] += ` ${text}`;
+      const last = open.items[open.items.length - 1]!;
+      if (last.children.length > 0) last.children[last.children.length - 1] += ` ${text}`;
+      else last.text += ` ${text}`;
     } else if (open?.kind === "paragraph") {
       open.text += ` ${text}`;
     } else {
@@ -60,22 +100,52 @@ function parse(notes: string): Block[] {
   return blocks;
 }
 
-export function ReleaseNotes({ notes }: { notes: string }) {
-  return (
-    <div className="release-notes">
-      {parse(notes).map((block, i) =>
-        block.kind === "heading" ? (
-          <h4 key={i}>{inline(block.text)}</h4>
-        ) : block.kind === "list" ? (
-          <ul key={i}>
-            {block.items.map((item, j) => (
-              <li key={j}>{inline(item)}</li>
+function block(b: Block, key: number): ReactNode {
+  if (b.kind === "table") {
+    const [head = [], ...body] = b.rows;
+    return (
+      <table key={key}>
+        <thead>
+          <tr>
+            {head.map((cell, i) => (
+              <th key={i}>{inline(cell)}</th>
             ))}
-          </ul>
-        ) : (
-          <p key={i}>{inline(block.text)}</p>
-        ),
-      )}
-    </div>
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((row, i) => (
+            <tr key={i}>
+              {row.map((cell, j) => (
+                <td key={j}>{inline(cell)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+  if (b.kind !== "list") {
+    const Tag = b.kind === "heading" ? "h4" : "p";
+    return <Tag key={key}>{inline(b.text)}</Tag>;
+  }
+  return (
+    <ul key={key}>
+      {b.items.map((item, i) => (
+        <li key={i}>
+          {inline(item.text)}
+          {item.children.length > 0 && (
+            <ul>
+              {item.children.map((child, j) => (
+                <li key={j}>{inline(child)}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
   );
+}
+
+export function ReleaseNotes({ notes }: { notes: string }) {
+  return <div className="release-notes">{parse(notes).map(block)}</div>;
 }

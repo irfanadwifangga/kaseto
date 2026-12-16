@@ -14,11 +14,11 @@ import (
 
 const (
 	// ToolUpdateInterval adalah jarak antar cek pembaruan otomatis.
-	ToolUpdateInterval = 7 * 24 * time.Hour
+	ToolUpdateInterval = 24 * time.Hour
 
 	// toolUpdateTick adalah seberapa sering jatuh tempo cek diperiksa.
-	// Aplikasi jarang hidup seminggu penuh, jadi yang menentukan adalah
-	// waktu cek terakhir yang tersimpan, bukan timer sepanjang seminggu.
+	// Aplikasi jarang hidup sehari penuh, jadi yang menentukan adalah
+	// waktu cek terakhir yang tersimpan, bukan timer sepanjang sehari.
 	toolUpdateTick = 6 * time.Hour
 )
 
@@ -39,6 +39,10 @@ const (
 type ToolUpdateState struct {
 	CheckedAt time.Time         `json:"checked_at"`
 	Latest    map[string]string `json:"latest"`
+	// Releases nil berarti daftar rilis belum pernah berhasil dibaca; daftar
+	// kosong berarti repositorinya memang belum punya rilis. Karena itu tanpa
+	// omitempty.
+	Releases []Release `json:"releases"`
 }
 
 // ToolUpdateStore menyimpan hasil cek pembaruan.
@@ -52,6 +56,8 @@ type ToolUpdateSource interface {
 	StatusAll(ctx context.Context) map[string]ToolStatus
 	Install(ctx context.Context, name string) error
 	LatestVersion(ctx context.Context, name string) (string, error)
+	// Releases membaca daftar rilis stabil aplikasi ini.
+	Releases(ctx context.Context) ([]Release, error)
 	// CanUpdate dan InstallLatest mengatur pembaruan satu klik ke rilis
 	// terbaru, di luar manifest ter-pin (ADR-033).
 	CanUpdate(name string) bool
@@ -217,7 +223,18 @@ func (s *ToolService) CheckedAt() *time.Time {
 	return &t
 }
 
-// CheckUpdates menanyakan versi terbaru seluruh tool sekarang juga.
+// Releases mengembalikan rilis aplikasi yang tersimpan dari cek terakhir,
+// sehingga log pembaruan tetap terbaca saat offline. Tidak pernah nil.
+func (s *ToolService) Releases() []Release {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]Release{}, s.state.Releases...)
+}
+
+// CheckUpdates menanyakan versi terbaru seluruh tool dan daftar rilis
+// aplikasi sekarang juga.
+//
+// Gagal membaca daftar rilis tidak menggagalkan cek; daftar lama dipertahankan.
 //
 // Kegagalan sebagian tidak menghapus hasil sebelumnya untuk tool itu. Hanya
 // bila semua pertanyaan gagal, misalnya karena offline, cek dianggap gagal
@@ -243,7 +260,17 @@ func (s *ToolService) CheckUpdates(ctx context.Context) error {
 			"versi terbaru tidak dapat dibaca", lastErr)
 	}
 
+	releases, releasesErr := s.src.Releases(ctx)
+	if releasesErr != nil {
+		s.log.Warn("baca daftar rilis gagal", "error", releasesErr)
+	}
+
 	s.mu.Lock()
+	if releasesErr != nil {
+		releases = s.state.Releases
+	} else {
+		releases = append([]Release{}, releases...)
+	}
 	latest := make(map[string]string, len(s.state.Latest)+len(found))
 	for k, v := range s.state.Latest {
 		latest[k] = v
@@ -251,7 +278,7 @@ func (s *ToolService) CheckUpdates(ctx context.Context) error {
 	for k, v := range found {
 		latest[k] = v
 	}
-	s.state = ToolUpdateState{CheckedAt: s.now().UTC(), Latest: latest}
+	s.state = ToolUpdateState{CheckedAt: s.now().UTC(), Latest: latest, Releases: releases}
 	s.mu.Unlock()
 
 	s.persist()
@@ -355,16 +382,18 @@ func (s *ToolService) Due() bool {
 	defer s.mu.Unlock()
 	// Hasil cek yang tersimpan sebelum cek pembaruan aplikasi ada tidak
 	// memuat versi aplikasi. Tanpa pengecualian ini, "versi terbaru" baru
-	// terisi seminggu setelah pengguna memasang versi baru. Bila cek versi
+	// terisi sehari setelah pengguna memasang versi baru. Bila cek versi
 	// aplikasi terus gagal, misalnya offline, cek diulang tiap tick
 	// (6 jam), masih jauh di bawah batas API GitHub.
 	stored := s.state.Latest[AppUpdateKey]
-	if s.appVersion != "" && stored == "" {
+	// Berkas dari versi lama juga belum memuat daftar rilis, padahal catatan
+	// versi yang baru dipasang dibaca dari sana.
+	if s.appVersion != "" && (stored == "" || s.state.Releases == nil) {
 		return true
 	}
 	// Pengguna baru memasang versi yang lebih baru daripada hasil cek
 	// tersimpan, jadi hasil itu pasti basi. Ditemukan setelah rilis 0.2.0:
-	// "versi terbaru" tertulis 0.1.1 sampai cek mingguan berikutnya.
+	// "versi terbaru" tertulis 0.1.1 sampai cek terjadwal berikutnya.
 	if isReleaseVersion(s.appVersion) && IsNewerVersion(stored, s.appVersion) {
 		return true
 	}

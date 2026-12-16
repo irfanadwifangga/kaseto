@@ -48,7 +48,13 @@ type fakeUpdateSource struct {
 	// latestInstallErr membuat pemasangan rilis terbaru gagal.
 	latestInstallErr error
 	// pinned mencatat tool yang dipasang dari manifest ter-pin.
-	pinned []string
+	pinned      []string
+	releases    []application.Release
+	releasesErr error
+}
+
+func (f *fakeUpdateSource) Releases(context.Context) ([]application.Release, error) {
+	return f.releases, f.releasesErr
 }
 
 func (f *fakeUpdateSource) StatusAll(context.Context) map[string]application.ToolStatus {
@@ -136,7 +142,7 @@ func TestToolServiceMenandaiPembaruan(t *testing.T) {
 	}
 }
 
-func TestToolServiceJatuhTempoMingguan(t *testing.T) {
+func TestToolServiceJatuhTempoHarian(t *testing.T) {
 	enabled := true
 	svc, _, _, now := newToolFixture(&enabled)
 
@@ -150,9 +156,13 @@ func TestToolServiceJatuhTempoMingguan(t *testing.T) {
 		t.Error("jatuh tempo lagi tepat setelah dicek")
 	}
 
-	*now = now.Add(application.ToolUpdateInterval)
+	*now = now.Add(24*time.Hour - time.Minute)
+	if svc.Due() {
+		t.Error("jatuh tempo sebelum sehari")
+	}
+	*now = now.Add(time.Minute)
 	if !svc.Due() {
-		t.Error("tidak jatuh tempo setelah seminggu")
+		t.Error("tidak jatuh tempo setelah sehari")
 	}
 
 	enabled = false
@@ -285,7 +295,7 @@ func TestToolServiceAppUpdate(t *testing.T) {
 }
 
 // Hasil cek lama yang belum memuat versi aplikasi tidak boleh membuat
-// aplikasi menunggu seminggu untuk tahu versi terbarunya.
+// aplikasi menunggu sehari untuk tahu versi terbarunya.
 func TestToolServiceCekSegeraBilaVersiAplikasiBelumDiketahui(t *testing.T) {
 	enabled := true
 	svc, src, _, _ := newToolFixture(&enabled)
@@ -319,7 +329,7 @@ func TestToolServiceCekSegeraBilaVersiAplikasiBelumDiketahui(t *testing.T) {
 
 // Hasil cek yang tersimpan sebelum pengguna memasang versi lebih baru tidak
 // boleh membuat "versi terbaru" tampil lebih rendah daripada versi terpasang,
-// dan harus memicu cek ulang tanpa menunggu seminggu.
+// dan harus memicu cek ulang tanpa menunggu sehari.
 func TestToolServiceHasilCekLebihLamaDariVersiTerpasang(t *testing.T) {
 	const releases = "https://github.com/irfanadwifangga/kaseto/releases/latest"
 	enabled := true
@@ -475,5 +485,70 @@ func TestToolServiceInstallToolBerbedaBersamaan(t *testing.T) {
 	defer store.mu.Unlock()
 	if store.state.Latest["ffmpeg"] != "1.0" || store.state.Latest["yt-dlp"] != "1.0" {
 		t.Errorf("tersimpan = %v, mau kedua tool tercatat", store.state.Latest)
+	}
+}
+
+func TestToolServiceMenyimpanDaftarRilis(t *testing.T) {
+	enabled := true
+	svc, src, store, _ := newToolFixture(&enabled)
+	ctx := context.Background()
+
+	if got := svc.Releases(); got == nil || len(got) != 0 {
+		t.Fatalf("Releases() sebelum dicek = %#v, mau daftar kosong", got)
+	}
+
+	src.releases = []application.Release{{Version: "0.6.0", Notes: "baru"}}
+	if err := svc.CheckUpdates(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.Releases(); len(got) != 1 || got[0].Version != "0.6.0" {
+		t.Fatalf("Releases() = %+v", got)
+	}
+	if len(store.state.Releases) != 1 {
+		t.Errorf("rilis tidak tersimpan: %+v", store.state)
+	}
+
+	// Gagal membaca rilis tidak menggagalkan cek dan tidak menghapus daftar.
+	src.releases, src.releasesErr = nil, errors.New("404")
+	if err := svc.CheckUpdates(ctx); err != nil {
+		t.Fatalf("CheckUpdates() = %v", err)
+	}
+	if got := svc.Releases(); len(got) != 1 {
+		t.Errorf("daftar lama hilang: %+v", got)
+	}
+
+	// Pembaruan tool satu klik juga tidak boleh menghapus daftar.
+	if err := svc.Update(ctx, "yt-dlp"); err != nil {
+		t.Fatal(err)
+	}
+	if len(store.state.Releases) != 1 {
+		t.Errorf("daftar hilang setelah update tool: %+v", store.state)
+	}
+}
+
+// Berkas hasil cek dari versi lama tidak memuat daftar rilis; log pembaruan
+// tidak boleh kosong sampai sehari kemudian.
+func TestToolServiceCekSegeraBilaDaftarRilisBelumAda(t *testing.T) {
+	enabled := true
+	svc, src, _, _ := newToolFixture(&enabled)
+	src.latest[application.AppUpdateKey] = "0.6.0"
+	src.releasesErr = errors.New("offline")
+	ctx := context.Background()
+	svc.SetApp("0.6.0", "")
+
+	if err := svc.CheckUpdates(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if !svc.Due() {
+		t.Fatal("tidak jatuh tempo walau daftar rilis belum pernah terbaca")
+	}
+
+	// Repositori tanpa rilis tetap dianggap sudah terbaca.
+	src.releasesErr = nil
+	if err := svc.CheckUpdates(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if svc.Due() {
+		t.Error("masih jatuh tempo setelah daftar rilis terbaca")
 	}
 }

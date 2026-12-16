@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"sync"
@@ -22,7 +23,25 @@ const (
 	KeyToolUpdateCheck = "tool_update_check"
 	KeyIdleShutdown    = "idle_shutdown_minutes"
 	KeyLogLevel        = "log_level"
+
+	// Preferensi antarmuka. Disimpan di backend karena aplikasi memakai port
+	// acak, sehingga localStorage hilang setiap dijalankan. Kosong berarti
+	// belum pernah dipilih.
+	KeyUITheme            = "ui_theme"
+	KeyUILocale           = "ui_locale"
+	KeyUIView             = "ui_view"
+	KeyUIDismissedVersion = "ui_dismissed_version"
+	KeyUISeenVersion      = "ui_seen_version"
 )
+
+// uiOptions adalah nilai preferensi antarmuka yang diterima selain kosong.
+var uiOptions = map[string][]string{
+	KeyUITheme:  {"light", "dark", "system"},
+	KeyUILocale: {"en", "id"},
+	KeyUIView:   {"list", "grid"},
+}
+
+var releaseVersionValue = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
 // SettingsStore menyimpan override konfigurasi.
 type SettingsStore interface {
@@ -180,6 +199,7 @@ func (s *SettingsService) List(ctx context.Context) ([]SettingView, error) {
 	order := []string{
 		KeyOutputDir, KeyDefaultPreset, KeyFilenameMode, KeyMaxConcurrent,
 		KeyMaxQueueDepth, KeyIdleShutdown, KeyToolUpdateCheck, KeyLogLevel,
+		KeyUITheme, KeyUILocale, KeyUIView, KeyUIDismissedVersion, KeyUISeenVersion,
 	}
 
 	views := make([]SettingView, 0, len(order))
@@ -197,6 +217,8 @@ func (s *SettingsService) List(ctx context.Context) ([]SettingView, error) {
 			v.Options = []string{"title", "title-uploader", "uploader-title", "id"}
 		case KeyLogLevel:
 			v.Options = []string{"debug", "info", "warn", "error"}
+		case KeyUITheme, KeyUILocale, KeyUIView:
+			v.Options = uiOptions[key]
 		}
 		views = append(views, v)
 	}
@@ -346,6 +368,16 @@ func validate(key, value string, presetIDs []string) error {
 			return reject(fmt.Sprintf("log_level %q tidak dikenal", value))
 		}
 
+	case KeyUITheme, KeyUILocale, KeyUIView:
+		if value != "" && !slices.Contains(uiOptions[key], value) {
+			return reject(fmt.Sprintf("%s %q tidak dikenal", key, value))
+		}
+
+	case KeyUIDismissedVersion, KeyUISeenVersion:
+		if value != "" && !releaseVersionValue.MatchString(value) {
+			return reject(fmt.Sprintf("%s harus berbentuk X.Y.Z", key))
+		}
+
 	default:
 		return reject(fmt.Sprintf("setelan %q tidak dikenal", key))
 	}
@@ -378,7 +410,7 @@ func kindOf(key string) string {
 		return "int"
 	case KeyToolUpdateCheck:
 		return "bool"
-	case KeyDefaultPreset, KeyFilenameMode, KeyLogLevel:
+	case KeyDefaultPreset, KeyFilenameMode, KeyLogLevel, KeyUITheme, KeyUILocale, KeyUIView:
 		return "enum"
 	default:
 		return "string"

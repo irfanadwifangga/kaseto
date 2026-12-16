@@ -82,6 +82,16 @@ func (s *Server) handleTools(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.toolsView(r))
 }
 
+type releasesResponse struct {
+	Releases []application.Release `json:"releases"`
+}
+
+// handleReleases mengembalikan log pembaruan dari hasil cek tersimpan; tidak
+// menyentuh jaringan.
+func (s *Server) handleReleases(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, releasesResponse{Releases: s.tools.Releases()})
+}
+
 // handleToolCheck menanyakan versi terbaru seluruh tool sekarang juga.
 // Tidak ada yang dipasang; hasilnya hanya menandai tool yang tertinggal.
 func (s *Server) handleToolCheck(w http.ResponseWriter, r *http.Request) {

@@ -27,6 +27,14 @@ type fakeTools struct {
 	checkErr   error
 	updated    []string
 	checkedAt  *time.Time
+	releases   []application.Release
+}
+
+func (f *fakeTools) Releases() []application.Release {
+	if f.releases == nil {
+		return []application.Release{}
+	}
+	return f.releases
 }
 
 func (f *fakeTools) CheckUpdates(context.Context) error {

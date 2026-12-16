@@ -209,7 +209,7 @@
   "settings.label.max_queue_depth": "Queue capacity",
   "settings.label.idle_shutdown_minutes": "Stop automatically (minutes)",
   "settings.label.log_level": "Log level",
-  "settings.label.tool_update_check": "Weekly update check",
+  "settings.label.tool_update_check": "Daily update check",
   "settings.label.language": "Language",
   "settings.label.theme": "Theme",
   "settings.hint.output_dir": "The folder is created if it does not exist. Conversions already running still save to the previous folder.",

@@ -168,6 +168,7 @@ func New(opts Options) *Server {
 	protected.HandleFunc("GET /previews/{id}", s.handleGetPreview)
 	protected.HandleFunc("DELETE /previews/{id}", s.handleDeletePreview)
 	protected.HandleFunc("GET /previews/{id}/media", s.handlePreviewMedia)
+	protected.HandleFunc("GET /releases", s.handleReleases)
 	protected.HandleFunc("GET /presets", s.handlePresets)
 	protected.HandleFunc("POST /jobs", s.handleCreateJob)
 	protected.HandleFunc("GET /jobs", s.handleListJobs)

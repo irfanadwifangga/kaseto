@@ -225,8 +225,12 @@ Output directory, concurrency, preset default, filename mode default, kapasitas 
 - `PUT` memvalidasi seluruh kunci lebih dulu, lalu **menerapkan** kunci yang punya applier (`output_dir`, `log_level`) sebelum menyimpan. Applier yang menolak — misalnya folder yang tidak dapat ditulisi — menghasilkan `INVALID_SETTING` dengan `details.key`, dan tidak ada yang tersimpan. Bila penyimpanan gagal setelah applier berjalan, nilai lama dipasang kembali.
 - `output_dir` wajib path absolut. Job mengambil snapshot direktori keluaran saat mulai, sehingga reservasi nama, berkas sementara, dan rename akhir tetap sevolume walau folder diganti di tengah konversi.
 - Hanya `max_concurrent_jobs` yang `requires_restart`. Nilai tersimpan dibaca **sebelum** store, scheduler, dan logger disusun saat startup; folder tersimpan yang tidak lagi dapat dipakai jatuh ke bawaan config dengan peringatan di log, bukan menggagalkan startup.
-- Kunci yang belum punya implementasi (`tool_update_check`) tidak dikembalikan.
+- Preferensi antarmuka disimpan sebagai setelan biasa karena port acak membuat `localStorage` hilang setiap dijalankan: `ui_theme` (`light`, `dark`, `system`), `ui_locale` (`en`, `id`), `ui_view` (`list`, `grid`), serta `ui_dismissed_version` dan `ui_seen_version` (`X.Y.Z`). Semuanya boleh kosong (bawaan) dan tidak perlu restart. `PUT` hanya mengubah kunci yang dikirim.
 - `idle_shutdown_minutes` (0–1440, 0 mematikan) dibaca ulang setiap pemeriksaan idle. Aplikasi berhenti bila tidak ada job aktif atau antre, tidak ada stream SSE, dan tidak ada request **bertoken** selama batas itu; jam idle dihitung dari request terakhir atau saat terakhir aplikasi sibuk, mana yang lebih baru. Request tanpa token tidak dihitung, supaya situs lain tidak dapat menjaga aplikasi tetap hidup. Dimatikan pada mode `-dev`.
+
+### `GET /api/releases`
+
+Log pembaruan aplikasi dari hasil cek tersimpan, terbaru lebih dulu; tidak menyentuh jaringan, sehingga terbaca saat offline. `{"releases":[{"version":"0.6.0","published_at":"2026-12-17T08:00:00Z","notes":"...","url":"https://github.com/.../releases/tag/v0.6.0"}]}`. `releases` selalu array. `notes` adalah markdown mentah isi rilis GitHub; `url` dibentuk dari konstanta dan tag tervalidasi. `POST /api/tools/check` memperbarui daftar ini.
 
 ### `POST /api/dialogs/folder`
 
@@ -608,8 +612,9 @@ FFmpeg tidak punya distribusi binary statis resmi, jadi kedua sumber FFmpeg di a
 
 Aturan lain:
 
-- Pengecekan update mingguan, opsional (`tool_update_check`), dan tidak pernah memasang tanpa persetujuan user.
+- Pengecekan update harian, opsional (`tool_update_check`), dan tidak pernah memasang tanpa persetujuan user.
   - `application.ToolService` menanyakan tag rilis terbaru yt-dlp dan GyanD ke API GitHub saat startup bila sudah jatuh tempo, lalu memeriksa jatuh tempo setiap 6 jam. Hasil disimpan di `<data_dir>/tool-updates.json`; offline tidak memajukan waktu cek maupun menghapus hasil lama.
+  - Cek yang sama membaca `GET /repos/{version.Repo}/releases?per_page=10` untuk log pembaruan (`GET /api/releases`). Draf, prarilis, dan tag selain `vX.Y.Z` dibuang; catatan tiap rilis dipotong pada 8 KB. Gagal membaca daftar mempertahankan daftar lama. Berkas yang belum pernah memuat daftar rilis dianggap jatuh tempo.
   - Versi dibandingkan per bagian angka. Versi yang tidak bisa diurai, seperti snapshot `N-…`, tidak pernah ditandai tertinggal.
   - `POST /api/tools/check` menjalankan cek sekarang. `POST /api/tools/update` menerima `yt-dlp` dan `ffmpeg` (pengecualian ADR-033); apakah platform ini mengizinkannya diputuskan `Manager.CanUpdate` dan dilaporkan lewat field `updatable` pada status tool.
     - **yt-dlp**, semua platform: tag divalidasi dengan pola tanggal sebelum menyusun URL, checksum diambil dari `SHA2-256SUMS` rilis tersebut.
@@ -622,7 +627,7 @@ Aturan lain:
     - Aplikasi **tidak pernah memperbarui dirinya sendiri**: mengganti binary yang sedang berjalan lintas tiga OS jauh lebih berisiko daripada manfaatnya untuk aplikasi yang jarang dirilis.
     - `release_url` dibentuk dari konstanta, bukan dari jawaban API.
     - Versi berakhiran `-dev` atau `-snapshot` tidak pernah ditawari pembaruan.
-    - Hasil cek yang belum memuat versi aplikasi selalu dianggap jatuh tempo, meski belum seminggu. Kasus ini ditemukan pada rilis 0.1.0: berkas `tool-updates.json` dari versi sebelumnya membuat "Latest version" tertulis "Not known yet" sampai cek mingguan berikutnya. Bila cek versi aplikasi terus gagal, cek diulang tiap tick 6 jam. **Setelan → About** juga menyediakan tombol cek sekarang selama versi terbaru belum diketahui.
+    - Hasil cek yang belum memuat versi aplikasi selalu dianggap jatuh tempo, meski belum sehari. Kasus ini ditemukan pada rilis 0.1.0: berkas `tool-updates.json` dari versi sebelumnya membuat "Latest version" tertulis "Not known yet" sampai cek mingguan (kala itu) berikutnya. Bila cek versi aplikasi terus gagal, cek diulang tiap tick 6 jam. **Setelan → About** juga menyediakan tombol cek sekarang selama versi terbaru belum diketahui.
     - Hasil cek yang versinya lebih rendah daripada versi aplikasi yang berjalan juga dianggap jatuh tempo, karena pasti tersimpan sebelum pengguna memasang versi ini. Selama cek ulang belum berhasil, `app_update.latest` dilaporkan sama dengan versi yang berjalan, bukan versi lama. Kasus ini ditemukan setelah rilis 0.2.0: "Latest version" tertulis 0.1.1. Kedua aturan hanya berlaku untuk versi rilis; build `-dev` dan `-snapshot` tidak memicu cek ulang.
     - **Selama repositori private, API GitHub menjawab 404 tanpa autentikasi**, sehingga cek pembaruan aplikasi tidak menghasilkan apa pun sampai rilis diterbitkan di repositori publik. Cek tool tetap berjalan karena kegagalan sebagian tidak menggagalkan cek.
 - `GET /api/health` menampilkan versi aktual hasil `yt-dlp --version` / `ffmpeg -version` agar bug report dapat dikaitkan ke versi tool.
@@ -640,7 +645,7 @@ Isi data dir: `db/app.db`, `tools/`, `tmp/`, `logs/`, `config.json`, `app.lock`,
 
 Presedensi konfigurasi: default built-in → `config.json` → env var → tabel `settings`.
 
-Kunci: `output_dir`, `max_concurrent_jobs` (default **2**), `max_queue_depth` (50), `default_preset_id`, `filename_mode`, `tool_update_check`, `idle_shutdown_minutes` (30), `log_level`.
+Kunci: `output_dir`, `max_concurrent_jobs` (default **2**), `max_queue_depth` (50), `default_preset_id`, `filename_mode`, `tool_update_check`, `idle_shutdown_minutes` (30), `log_level`, `ui_theme`, `ui_locale`, `ui_view`, `ui_dismissed_version`, `ui_seen_version`.
 
 Concurrency default sengaja rendah: lebih dari 2–3 unduhan paralel dari satu IP memicu throttling dan HTTP 429.
 

@@ -45,6 +45,16 @@ type AppUpdate struct {
 	ReleaseURL      string `json:"release_url,omitempty"`
 }
 
+// Release adalah satu rilis stabil aplikasi untuk log pembaruan.
+type Release struct {
+	Version     string    `json:"version"`
+	PublishedAt time.Time `json:"published_at"`
+	// Notes adalah isi rilis GitHub apa adanya (markdown), bisa kosong.
+	Notes string `json:"notes"`
+	// URL dibentuk dari konstanta dan tag tervalidasi, tidak dari jawaban API.
+	URL string `json:"url"`
+}
+
 // Fase instalasi tool yang dilaporkan ToolProgress.
 const (
 	ToolPhaseDownloading = "downloading"
@@ -75,6 +85,9 @@ type ToolManager interface {
 	Progress() map[string]ToolProgress
 	// AppUpdate mengembalikan status pembaruan aplikasi dari cek terakhir.
 	AppUpdate() AppUpdate
+	// Releases mengembalikan rilis aplikasi dari cek terakhir, terbaru
+	// lebih dulu. Tidak pernah nil.
+	Releases() []Release
 }
 
 // MediaResolver mengambil metadata sumber.

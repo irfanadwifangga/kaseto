@@ -351,7 +351,7 @@ Satu goroutine dengan tick per jam:
 | Rotasi log | Dikerjakan writer log sendiri saat hari berganti (`logs/app.log` → `app-YYYY-MM-DD.log`), retensi 7 hari |
 
 Putaran pertama berjalan saat startup sebelum scheduler dan listener, sehingga langkah 2 dan 3 crash recovery di atas dikerjakan oleh housekeeper yang sama.
-| Cek update tool | Mingguan, opsional, tidak pernah otomatis memasang |
+| Cek update tool | Harian, opsional, tidak pernah otomatis memasang |
 
 ## 10. Invarian yang tidak boleh dilanggar
 

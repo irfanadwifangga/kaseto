@@ -239,6 +239,10 @@ func TestUpdateStateFile(t *testing.T) {
 	want := application.ToolUpdateState{
 		CheckedAt: time.Date(2026, 9, 13, 10, 0, 0, 0, time.UTC),
 		Latest:    map[string]string{YTDLP: "2026.09.01"},
+		Releases: []application.Release{{
+			Version: "0.6.0", PublishedAt: time.Date(2026, 12, 17, 8, 0, 0, 0, time.UTC),
+			Notes: "catatan", URL: "https://example.test",
+		}},
 	}
 	if err := store.Save(want); err != nil {
 		t.Fatalf("Save() error = %v", err)
@@ -246,6 +250,9 @@ func TestUpdateStateFile(t *testing.T) {
 	got, err := store.Load()
 	if err != nil || !got.CheckedAt.Equal(want.CheckedAt) || got.Latest[YTDLP] != "2026.09.01" {
 		t.Errorf("Load() = %+v, %v", got, err)
+	}
+	if len(got.Releases) != 1 || got.Releases[0] != want.Releases[0] {
+		t.Errorf("Releases = %+v", got.Releases)
 	}
 
 	if err := os.WriteFile(path, []byte("{rusak"), 0o644); err != nil {

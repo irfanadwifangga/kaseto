@@ -26,5 +26,13 @@ func settingDefaults(cfg config.Config) map[string]string {
 		application.KeyToolUpdateCheck: strconv.FormatBool(cfg.ToolUpdateCheck),
 		application.KeyIdleShutdown:    strconv.Itoa(cfg.IdleShutdownMinutes),
 		application.KeyLogLevel:        cfg.LogLevel,
+
+		// Preferensi UI tidak punya sumber konfigurasi; kosong sampai
+		// antarmuka menyimpannya.
+		application.KeyUITheme:            "",
+		application.KeyUILocale:           "",
+		application.KeyUIView:             "",
+		application.KeyUIDismissedVersion: "",
+		application.KeyUISeenVersion:      "",
 	}
 }

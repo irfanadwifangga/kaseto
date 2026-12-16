@@ -233,6 +233,7 @@ Every endpoint lives under `/api` and requires the `X-Session-Token` header, exc
 | `GET /health` | App, tool, and queue status |
 | `GET /tools` · `POST /tools/install` | Tool status and installation |
 | `POST /tools/check` · `POST /tools/update` | Check for newer versions; update yt-dlp to the latest release |
+| `GET /releases` | Release notes from the last update check |
 | `GET /presets` | List presets |
 | `POST /metadata` | Analyze a URL without downloading |
 | `POST /jobs` · `GET /jobs` · `GET /jobs/{id}` | Create, list, and read jobs |

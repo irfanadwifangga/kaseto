@@ -8,8 +8,10 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/irfanadwifangga/kaseto/internal/application"
 	"github.com/irfanadwifangga/kaseto/internal/domain"
@@ -25,6 +27,13 @@ const (
 
 	// checkTimeout membatasi satu pertanyaan versi terbaru ke GitHub.
 	checkTimeout = 30 * time.Second
+	// releaseListSize adalah jumlah rilis yang diminta untuk log pembaruan.
+	releaseListSize = 10
+	// maxReleasesBytes membatasi jawaban daftar rilis; satu isi rilis GitHub
+	// saja bisa mencapai 125 ribu karakter.
+	maxReleasesBytes = 8 << 20
+	// maxNotesBytes membatasi catatan satu rilis yang disimpan.
+	maxNotesBytes = 8 << 10
 	// maxSumsBytes membatasi berkas checksum; aslinya hanya beberapa KB.
 	maxSumsBytes = 1 << 20
 )
@@ -123,6 +132,62 @@ func (m *Manager) LatestVersion(ctx context.Context, name string) (string, error
 	// Tag aplikasi berbentuk v1.2.3, sedangkan versi yang disematkan
 	// GoReleaser tanpa awalan v.
 	return strings.TrimPrefix(rel.TagName, "v"), nil
+}
+
+// Releases membaca rilis stabil aplikasi ini untuk log pembaruan, terbaru
+// lebih dulu. Draf, prarilis, dan tag selain vX.Y.Z dibuang.
+func (m *Manager) Releases(ctx context.Context) ([]application.Release, error) {
+	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
+	defer cancel()
+
+	url := fmt.Sprintf("%s/repos/%s/releases?per_page=%d", m.githubAPIBase(), version.Repo, releaseListSize)
+	body, err := m.get(ctx, url, maxReleasesBytes)
+	if err != nil {
+		return nil, err
+	}
+
+	var list []struct {
+		TagName     string    `json:"tag_name"`
+		Draft       bool      `json:"draft"`
+		Prerelease  bool      `json:"prerelease"`
+		PublishedAt time.Time `json:"published_at"`
+		Body        string    `json:"body"`
+	}
+	if err := json.Unmarshal(body, &list); err != nil {
+		return nil, fmt.Errorf("urai daftar rilis %s: %w", version.Repo, err)
+	}
+
+	out := make([]application.Release, 0, len(list))
+	for _, r := range list {
+		if r.Draft || r.Prerelease || !appTag.MatchString(r.TagName) {
+			continue
+		}
+		out = append(out, application.Release{
+			Version:     strings.TrimPrefix(r.TagName, "v"),
+			PublishedAt: r.PublishedAt.UTC(),
+			Notes:       capNotes(r.Body),
+			URL:         fmt.Sprintf("https://github.com/%s/releases/tag/%s", version.Repo, r.TagName),
+		})
+	}
+	// GitHub mengurutkan menurut tanggal pembuatan, bukan tanggal terbit.
+	slices.SortStableFunc(out, func(a, b application.Release) int {
+		return b.PublishedAt.Compare(a.PublishedAt)
+	})
+	return out, nil
+}
+
+// capNotes menyeragamkan akhir baris dan memotong catatan rilis pada batas
+// karakter.
+func capNotes(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	if len(s) <= maxNotesBytes {
+		return s
+	}
+	cut := maxNotesBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut]
 }
 
 // CanUpdate melaporkan apakah tool dapat diperbarui ke rilis terbarunya

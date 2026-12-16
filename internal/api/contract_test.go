@@ -145,6 +145,13 @@ func TestKontrakAPI(t *testing.T) {
 		Path: "C:/tidak/boleh/bocor.exe",
 	}
 
+	h.tools.releases = []application.Release{{
+		Version:     "0.6.0",
+		PublishedAt: time.Date(2026, 12, 17, 8, 0, 0, 0, time.UTC),
+		Notes:       "## English\n- Update log\n\n## Bahasa Indonesia\n- Catatan pembaruan",
+		URL:         "https://github.com/irfanadwifangga/kaseto/releases/tag/v0.6.0",
+	}}
+
 	cases := []struct {
 		name, method, path, body string
 		status                   int
@@ -158,6 +165,7 @@ func TestKontrakAPI(t *testing.T) {
 		{"tools", http.MethodGet, "/api/tools", "", http.StatusOK},
 		{"presets", http.MethodGet, "/api/presets", "", http.StatusOK},
 		{"health", http.MethodGet, "/api/health", "", http.StatusOK},
+		{"releases", http.MethodGet, "/api/releases", "", http.StatusOK},
 	}
 
 	for _, tc := range cases {

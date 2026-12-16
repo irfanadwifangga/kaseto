@@ -58,6 +58,12 @@ func newSettings(t *testing.T) (*application.SettingsService, *memSettings, stri
 		application.KeyToolUpdateCheck: "true",
 		application.KeyIdleShutdown:    "30",
 		application.KeyLogLevel:        "info",
+
+		application.KeyUITheme:            "",
+		application.KeyUILocale:           "",
+		application.KeyUIView:             "",
+		application.KeyUIDismissedVersion: "",
+		application.KeyUISeenVersion:      "",
 	})
 	if err := svc.Load(context.Background()); err != nil {
 		t.Fatalf("Load() error = %v", err)
@@ -237,5 +243,72 @@ func TestSettingsListMencerminkanPerilakuSebenarnya(t *testing.T) {
 	}
 	if !byKey[application.KeyMaxConcurrent].RequiresRestart {
 		t.Error("max_concurrent_jobs dibaca saat startup dan harus ditandai perlu restart")
+	}
+}
+
+func TestSettingsPreferensiUI(t *testing.T) {
+	valid := map[string][]string{
+		application.KeyUITheme:            {"", "light", "dark", "system"},
+		application.KeyUILocale:           {"", "en", "id"},
+		application.KeyUIView:             {"", "list", "grid"},
+		application.KeyUIDismissedVersion: {"", "0.6.0", "10.20.30"},
+		application.KeyUISeenVersion:      {"", "0.6.0"},
+	}
+	invalid := map[string][]string{
+		application.KeyUITheme:            {"blue", "Dark"},
+		application.KeyUILocale:           {"fr", "id-ID"},
+		application.KeyUIView:             {"table"},
+		application.KeyUIDismissedVersion: {"v0.6.0", "0.6", "0.6.0-dev", "0.6.0\n"},
+		application.KeyUISeenVersion:      {"abc"},
+	}
+
+	svc, store, _ := newSettings(t)
+	ctx := context.Background()
+	for key, values := range valid {
+		for _, v := range values {
+			if err := svc.Update(ctx, map[string]string{key: v}); err != nil {
+				t.Errorf("Update(%s=%q) = %v", key, v, err)
+			}
+		}
+	}
+	// Menulis preferensi tidak boleh menyentuh setelan lain.
+	if len(store.values) != len(valid) {
+		t.Errorf("tersimpan %v, mau hanya kunci ui_*", store.values)
+	}
+	for key, values := range invalid {
+		for _, v := range values {
+			wantInvalidSetting(t, svc.Update(ctx, map[string]string{key: v}), key)
+		}
+	}
+}
+
+func TestSettingsListMemuatPreferensiUI(t *testing.T) {
+	svc, _, _ := newSettings(t)
+	ctx := context.Background()
+	if err := svc.Update(ctx, map[string]string{application.KeyUITheme: "dark"}); err != nil {
+		t.Fatal(err)
+	}
+
+	views, err := svc.List(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byKey := map[string]application.SettingView{}
+	for _, v := range views {
+		byKey[v.Key] = v
+	}
+
+	for key, kind := range map[string]string{
+		application.KeyUITheme: "enum", application.KeyUILocale: "enum",
+		application.KeyUIView: "enum", application.KeyUIDismissedVersion: "string",
+		application.KeyUISeenVersion: "string",
+	} {
+		v, ok := byKey[key]
+		if !ok || v.Kind != kind || v.RequiresRestart {
+			t.Errorf("%s = %+v (ada %v), mau kind %s tanpa restart", key, v, ok, kind)
+		}
+	}
+	if byKey[application.KeyUITheme].Value != "dark" {
+		t.Errorf("ui_theme = %q, mau dark", byKey[application.KeyUITheme].Value)
 	}
 }

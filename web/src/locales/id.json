@@ -209,7 +209,7 @@
   "settings.label.max_queue_depth": "Kapasitas antrean",
   "settings.label.idle_shutdown_minutes": "Berhenti otomatis (menit)",
   "settings.label.log_level": "Tingkat log",
-  "settings.label.tool_update_check": "Cek pembaruan mingguan",
+  "settings.label.tool_update_check": "Cek pembaruan harian",
   "settings.label.language": "Bahasa",
   "settings.label.theme": "Tema",
   "settings.hint.output_dir": "Folder dibuat bila belum ada. Konversi yang sedang berjalan tetap disimpan ke folder sebelumnya.",

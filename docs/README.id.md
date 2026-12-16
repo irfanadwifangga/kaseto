@@ -233,6 +233,7 @@ Seluruh endpoint berada di bawah `/api` dan mewajibkan header `X-Session-Token`,
 | `GET /health` | Status aplikasi, tool, dan antrean |
 | `GET /tools` · `POST /tools/install` | Status dan instalasi tool |
 | `POST /tools/check` · `POST /tools/update` | Periksa versi terbaru; perbarui yt-dlp atau FFmpeg (FFmpeg hanya di Windows) |
+| `GET /releases` | Catatan rilis dari cek pembaruan terakhir |
 | `GET /presets` | Daftar preset |
 | `POST /metadata` | Analisis URL tanpa mengunduh |
 | `POST /jobs` · `GET /jobs` · `GET /jobs/{id}` | Buat, daftar, dan baca job |

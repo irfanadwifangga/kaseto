@@ -4,7 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"image/png"
-	"strings"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -38,51 +39,61 @@ func TestBuildICO(t *testing.T) {
 	}
 }
 
-// Ikon terbaca sebagai sampul yang terisi dari bawah dengan gelombang suara
-// di atasnya.
-func TestRenderMengikutiTandaMerek(t *testing.T) {
-	img := render(64)
-
-	checks := []struct {
+func TestGlyphR1(t *testing.T) {
+	cases := []struct {
 		name string
-		x, y int
-		want string
+		x, y float64
+		want bool
 	}{
-		{"sudut transparan", 0, 0, "transparan"},
-		{"bar tengah", 32, 32, "wave"},
-		{"sampul di atas bar", 32, 8, "cover"},
-		{"isian hijau di bawah bar", 32, 56, "fill"},
-		{"celah antarbar di atas batas isian", 24, 20, "cover"},
+		{"di luar badan", 1, 1, false},
+		{"badan padat di kiri jendela", 6, 30, true},
+		{"batang K", 17.5, 27.5, true},
+		{"lingkaran o", 42.5, 27.5, true},
+		{"jendela kosong di antara K dan o", 32, 27.5, false},
+		{"garis trapesium dilubangi", 32, 46, false},
+		{"badan padat di bawah trapesium", 32, 50, true},
 	}
-	for _, c := range checks {
-		got := img.NRGBAAt(c.x, c.y)
-		var ok bool
-		switch c.want {
-		case "transparan":
-			ok = got.A == 0
-		case "wave":
-			ok = got == wave
-		case "cover":
-			ok = got == cover
-		case "fill":
-			ok = got == fill
-		}
-		if !ok {
-			t.Errorf("%s (%d,%d) = %v, mau %s", c.name, c.x, c.y, got, c.want)
+	for _, c := range cases {
+		if got := glyphAt(c.x, c.y, false); got != c.want {
+			t.Errorf("%s (%v,%v) = %v, mau %v", c.name, c.x, c.y, got, c.want)
 		}
 	}
 }
 
-// SVG harus memuat geometri yang sama: tile, dua bagian latar, dan satu
-// rect per bar.
-func TestBuildSVG(t *testing.T) {
-	svg := buildSVG()
-	if n := strings.Count(svg, "<rect"); n != 3+len(barHeights) {
-		t.Errorf("jumlah rect = %d, mau %d", n, 3+len(barHeights))
+func TestGlyphR3TanpaTrapesium(t *testing.T) {
+	if !glyphAt(32, 46, true) {
+		t.Error("R3 seharusnya padat di (32,46)")
 	}
-	for _, want := range []string{"#13233f", "#3b82f6", "#e8f1ff", `clip-path="url(#tile)"`} {
-		if !strings.Contains(svg, want) {
-			t.Errorf("SVG tidak memuat %s", want)
+}
+
+func TestRenderVarian(t *testing.T) {
+	if img := render(64, variantRounded); img.NRGBAAt(0, 0).A != 0 {
+		t.Error("sudut tile bulat harus transparan")
+	}
+	if got := render(64, variantMaskable).NRGBAAt(0, 0); got != tile {
+		t.Errorf("maskable sudut = %v, mau tile penuh", got)
+	}
+	if got := render(64, variantRounded).NRGBAAt(32, 32); got != tile {
+		t.Errorf("tengah jendela = %v, mau warna tile", got)
+	}
+}
+
+func TestWriteMasterMenulisSetLengkap(t *testing.T) {
+	dir := t.TempDir()
+	if err := writeMaster(dir); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"icon.svg", "icon.ico", "icon-16.png", "icon-180.png",
+		"icon-512-maskable.png", "icon-1024-fullbleed.png"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Errorf("%s: %v", name, err)
 		}
+	}
+	// Ukuran PNG harus sesuai nama.
+	f, _ := os.Open(filepath.Join(dir, "icon-180.png"))
+	defer f.Close()
+	img, err := png.Decode(f)
+	if err != nil || img.Bounds().Dx() != 180 {
+		t.Errorf("icon-180.png salah ukuran: %v", err)
 	}
 }

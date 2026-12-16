@@ -1,13 +1,18 @@
-// Command icon menggambar ikon aplikasi dari satu definisi geometri.
+// Command icon menggambar set ikon master Kaseto dari satu definisi
+// geometri, lalu membagikannya ke tempat pemakaiannya.
 //
 //	go run ./scripts/icon -o packaging/windows/yt-to-mp3.ico -png-dir web/public -svg web/public/favicon.svg
 //
-// Bentuknya menggabungkan ciri khas UI dengan tanda audio: sampul yang
-// terisi warna dari bawah (seperti sampul job yang sedang dikonversi) dan
-// gelombang suara tiga bar di atasnya, "video menjadi audio". ICO, PNG, dan
-// SVG diturunkan dari definisi yang sama supaya tidak pernah menyimpang satu
-// sama lain. Hasilnya di-commit; jalankan ulang hanya bila tanda merek
-// berubah.
+// Tanda mereknya kaset R1 (badan kaset berjendela dengan huruf K dan o di
+// dalamnya) berwarna terang di atas tile biru tua bersudut bulat. Ukuran
+// 24 px ke bawah memakai R3, versi tanpa trapesium bawah yang lebih pendek,
+// supaya K dan o tetap terbaca. Geometrinya sama dengan logo di spec (viewBox
+// 64) dan di UI.
+//
+// Langkahnya dua: writeMaster menulis set master ke packaging/icons (SVG, ICO,
+// dan PNG semua ukuran), lalu distribute menyalinnya ke packaging/windows dan
+// web/public. Set master dihasilkan di sini, jangan diedit manual. Hasilnya
+// di-commit; jalankan ulang (make icon) hanya bila tanda merek berubah.
 package main
 
 import (
@@ -25,102 +30,71 @@ import (
 )
 
 var (
-	// cover adalah sampul yang belum terisi. Di taskbar gelap bagian navy
-	// ini menyatu dengan latar; bentuk ikon tetap terbaca lewat isian biru
-	// dan bar terang. Dipilih pengguna dari perbandingan beberapa palet.
-	cover = color.NRGBA{R: 0x13, G: 0x23, B: 0x3f, A: 0xff}
-	// fill satu keluarga dengan --signal UI (#2563eb terang, #60a5fa gelap).
-	fill = color.NRGBA{R: 0x3b, G: 0x82, B: 0xf6, A: 0xff}
-	// wave terang supaya kontras di atas sampul navy maupun isian biru.
-	wave = color.NRGBA{R: 0xe8, G: 0xf1, B: 0xff, A: 0xff}
+	// tile adalah latar ikon, biru tua yang terbaca di taskbar terang maupun
+	// gelap.
+	tile = color.NRGBA{R: 0x2e, G: 0x4a, B: 0x6b, A: 0xff}
+	// mark adalah warna kaset.
+	mark = color.NRGBA{R: 0xf4, G: 0xf5, B: 0xf1, A: 0xff}
 )
 
-// Geometri dalam satuan sisi tile (0..1).
 const (
+	// cornerRadius dalam satuan sisi tile.
 	cornerRadius = 0.2
-	fillLevel    = 0.5 // tinggi bagian terisi dari bawah
-	barWidth     = 0.16
-	barGap       = 0.11
+	// Sisi kotak logo (viewBox 64) dalam satuan sisi tile.
+	boxRounded   = 0.74 // tile bulat dan full-bleed
+	boxMaskable  = 0.60 // dalam ruang aman 80%
+	boxSmall     = 0.86 // ukuran kecil, logo dibuat lebih besar
+	smallMaxSize = 24   // sampai ukuran ini memakai R3 dan boxSmall
 )
 
-// barHeights membentuk gelombang: bar tengah paling tinggi. Tiga bar, bukan
-// lebih, supaya bentuknya masih terbaca di ukuran 16 px.
-var barHeights = []float64{0.34, 0.6, 0.42}
-
-// sizes mencakup ukuran yang diminta Explorer, taskbar, dan Start Menu pada
+// sizes adalah ukuran entri ICO: Explorer, taskbar, dan Start Menu pada
 // berbagai skala DPI.
-var sizes = []int{16, 20, 24, 32, 40, 48, 64, 128, 256}
+var sizes = []int{16, 24, 32, 48, 64, 128, 256}
 
-// pngSizes adalah ikon PNG untuk SPA. Jendela aplikasi Edge memakai ikon
-// halaman untuk judul jendela dan taskbar.
-var pngSizes = []int{32, 192}
+// pngSizes adalah PNG polos di set master. Namanya dipakai manifest dan
+// index.html, jadi jangan diganti.
+var pngSizes = []int{16, 32, 48, 64, 128, 180, 192, 256, 512, 1024}
+
+// variant memilih bentuk tile dan ukuran logo.
+type variant int
+
+const (
+	variantRounded   variant = iota // tile bersudut bulat, latar luar transparan
+	variantMaskable                 // tile penuh, logo di ruang aman
+	variantFullBleed                // tile penuh, OS yang memotong sendiri
+)
 
 func main() {
 	out := flag.String("o", "packaging/windows/yt-to-mp3.ico", "berkas ICO keluaran")
-	pngDir := flag.String("png-dir", "", "direktori untuk icon-32.png dan icon-192.png (opsional)")
+	pngDir := flag.String("png-dir", "", "direktori untuk icon-*.png dan favicon.ico (opsional)")
 	svgOut := flag.String("svg", "", "berkas favicon SVG (opsional)")
 	preview := flag.String("preview", "", "PNG pratinjau di latar terang dan gelap (opsional)")
 	flag.Parse()
 
-	srcIconsDir := "packaging/icons"
-	if fi, err := os.Stat(filepath.Join(srcIconsDir, "icon.ico")); err == nil && !fi.IsDir() {
-		icoData, err := os.ReadFile(filepath.Join(srcIconsDir, "icon.ico"))
-		if err != nil {
-			fail("baca master ico", err)
-		}
-		write(*out, icoData)
-		_ = os.WriteFile(filepath.Join(filepath.Dir(*out), "icon.ico"), icoData, 0o644)
-
-		if *pngDir != "" {
-			entries, err := os.ReadDir(srcIconsDir)
-			if err == nil {
-				for _, e := range entries {
-					if !e.IsDir() && strings.HasPrefix(e.Name(), "icon-") && strings.HasSuffix(e.Name(), ".png") {
-						b, err := os.ReadFile(filepath.Join(srcIconsDir, e.Name()))
-						if err == nil {
-							write(filepath.Join(*pngDir, e.Name()), b)
-						}
-					}
-				}
-			}
-			_ = os.WriteFile(filepath.Join(*pngDir, "favicon.ico"), icoData, 0o644)
-		}
-		if *svgOut != "" {
-			svgData, err := os.ReadFile(filepath.Join(srcIconsDir, "icon.svg"))
-			if err == nil {
-				write(*svgOut, svgData)
-				if *pngDir != "" {
-					_ = os.WriteFile(filepath.Join(*pngDir, "icon.svg"), svgData, 0o644)
-				}
-			}
-		}
-		return
+	const master = "packaging/icons"
+	if err := writeMaster(master); err != nil {
+		fail("tulis set master", err)
 	}
-
-	data, err := buildICO(sizes)
-	if err != nil {
-		fail("susun ikon", err)
-	}
-	write(*out, data)
-
-	if *pngDir != "" {
-		for _, s := range pngSizes {
-			write(filepath.Join(*pngDir, fmt.Sprintf("icon-%d.png", s)), encodePNG(render(s)))
-		}
-	}
-	if *svgOut != "" {
-		write(*svgOut, []byte(buildSVG()))
+	if err := distribute(master, *out, *pngDir, *svgOut); err != nil {
+		fail("bagikan ikon", err)
 	}
 	if *preview != "" {
-		write(*preview, encodePNG(previewSheet()))
+		if err := write(*preview, encodePNG(previewSheet())); err != nil {
+			fail("tulis pratinjau", err)
+		}
 	}
 }
 
-func write(path string, data []byte) {
+// write menulis berkas dan membuat direktorinya bila belum ada.
+func write(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
 	if err := os.WriteFile(path, data, 0o644); err != nil {
-		fail("tulis "+path, err)
+		return err
 	}
 	fmt.Printf("%s: %d byte\n", path, len(data))
+	return nil
 }
 
 func fail(what string, err error) {
@@ -136,56 +110,160 @@ func encodePNG(img image.Image) []byte {
 	return buf.Bytes()
 }
 
-// layout adalah geometri ikon pada kanvas berukuran tertentu.
-type layout struct {
-	x0, y0, side, radius float64
-	split                float64 // batas atas bagian hijau
-	bars                 []bar
-}
-
-type bar struct{ cx, cy, w, h float64 }
-
-func layoutFor(size float64) layout {
-	// Sedikit ruang kosong di tepi, seperti ikon Windows lain, supaya ikon
-	// tidak tampak lebih besar daripada tetangganya di taskbar.
-	pad := math.Max(1, math.Round(size/16))
-	side := size - 2*pad
-	l := layout{
-		x0: pad, y0: pad, side: side,
-		radius: side * cornerRadius,
-		split:  pad + side*(1-fillLevel),
+// writeMaster menulis set master ke dir: icon.svg, icon.ico, PNG polos,
+// icon-512-maskable.png, dan icon-1024-fullbleed.png.
+func writeMaster(dir string) error {
+	ico, err := buildICO(sizes)
+	if err != nil {
+		return err
 	}
-
-	total := float64(len(barHeights))*barWidth + float64(len(barHeights)-1)*barGap
-	x := pad + side*(1-total)/2
-	for _, h := range barHeights {
-		w := side * barWidth
-		l.bars = append(l.bars, bar{cx: x + w/2, cy: pad + side/2, w: w, h: side * h})
-		x += w + side*barGap
+	files := map[string][]byte{
+		"icon.svg":                []byte(buildSVG()),
+		"icon.ico":                ico,
+		"icon-512-maskable.png":   encodePNG(render(512, variantMaskable)),
+		"icon-1024-fullbleed.png": encodePNG(render(1024, variantFullBleed)),
 	}
-	return l
-}
-
-// colorAt mengembalikan warna titik dan apakah titik itu bagian dari ikon.
-func (l layout) colorAt(x, y float64) (color.NRGBA, bool) {
-	if !insideRounded(x, y, l.x0, l.y0, l.x0+l.side, l.y0+l.side, l.radius) {
-		return color.NRGBA{}, false
+	for _, s := range pngSizes {
+		files[fmt.Sprintf("icon-%d.png", s)] = encodePNG(render(s, variantRounded))
 	}
-	for _, b := range l.bars {
-		if insideCapsule(x, y, b) {
-			return wave, true
+	for name, data := range files {
+		if err := write(filepath.Join(dir, name), data); err != nil {
+			return err
 		}
 	}
-	if y >= l.split {
-		return fill, true
+	return nil
+}
+
+// distribute menyalin set master ke tempat pemakaiannya: ICO ke out (dan
+// icon.ico di sebelahnya), PNG dan favicon.ico ke pngDir, SVG ke svgOut.
+// pngDir dan svgOut boleh kosong.
+func distribute(master, icoOut, pngDir, svgOut string) error {
+	icoData, err := os.ReadFile(filepath.Join(master, "icon.ico"))
+	if err != nil {
+		return err
 	}
-	return cover, true
+	if err := write(icoOut, icoData); err != nil {
+		return err
+	}
+	if err := write(filepath.Join(filepath.Dir(icoOut), "icon.ico"), icoData); err != nil {
+		return err
+	}
+
+	svgData, err := os.ReadFile(filepath.Join(master, "icon.svg"))
+	if err != nil {
+		return err
+	}
+	if pngDir != "" {
+		entries, err := os.ReadDir(master)
+		if err != nil {
+			return err
+		}
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasPrefix(e.Name(), "icon-") || !strings.HasSuffix(e.Name(), ".png") {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(master, e.Name()))
+			if err != nil {
+				return err
+			}
+			if err := write(filepath.Join(pngDir, e.Name()), b); err != nil {
+				return err
+			}
+		}
+		if err := write(filepath.Join(pngDir, "favicon.ico"), icoData); err != nil {
+			return err
+		}
+		if err := write(filepath.Join(pngDir, "icon.svg"), svgData); err != nil {
+			return err
+		}
+	}
+	if svgOut != "" {
+		if err := write(svgOut, svgData); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Primitif logo, semuanya dalam koordinat viewBox 64.
+
+type seg struct{ x1, y1, x2, y2 float64 }
+
+// Garis K dan trapesium memakai segmen berujung bulat.
+var (
+	trapezoid = []seg{{18.5, 56, 22.5, 46}, {22.5, 46, 41.5, 46}, {41.5, 46, 45.5, 56}}
+	kR1       = []seg{{17.5, 20, 17.5, 35}, {19.4, 27.5, 26.5, 20}, {19.4, 27.5, 26.5, 35}}
+	kR3       = []seg{{17.5, 24.5, 17.5, 39.5}, {19.4, 32, 26.5, 24.5}, {19.4, 32, 26.5, 39.5}}
+)
+
+const (
+	trapezoidWidth = 3.0
+	kWidth         = 4.2
+	oRadius        = 6.4
+)
+
+// glyphAt melaporkan apakah titik (gx, gy) di viewBox 64 berada di dalam
+// tanda. compact memilih R3 (tanpa trapesium bawah) alih-alih R1. Badan
+// dikurangi jendela (dan trapesium di R1); K dan o berdiri di dalam jendela.
+func glyphAt(gx, gy float64, compact bool) bool {
+	if compact {
+		if insideRounded(gx, gy, 3, 11, 61, 53, 9) && !insideRounded(gx, gy, 9, 20.5, 55, 43.5, 5.5) {
+			return true
+		}
+		return anyCapsule(gx, gy, kR3, kWidth/2) || insideCircle(gx, gy, 42.5, 32, oRadius)
+	}
+	if insideRounded(gx, gy, 3, 8, 61, 56, 9) &&
+		!insideRounded(gx, gy, 9, 16, 55, 39, 5.5) &&
+		!anyCapsule(gx, gy, trapezoid, trapezoidWidth/2) {
+		return true
+	}
+	return anyCapsule(gx, gy, kR1, kWidth/2) || insideCircle(gx, gy, 42.5, 27.5, oRadius)
+}
+
+func insideCircle(x, y, cx, cy, r float64) bool {
+	dx, dy := x-cx, y-cy
+	return dx*dx+dy*dy <= r*r
+}
+
+func anyCapsule(x, y float64, segs []seg, r float64) bool {
+	for _, s := range segs {
+		if insideSeg(x, y, s, r) {
+			return true
+		}
+	}
+	return false
+}
+
+// insideSeg melaporkan apakah titik berjarak paling jauh r dari segmen.
+func insideSeg(x, y float64, s seg, r float64) bool {
+	dx, dy := s.x2-s.x1, s.y2-s.y1
+	t := 0.0
+	if l2 := dx*dx + dy*dy; l2 > 0 {
+		t = math.Min(1, math.Max(0, ((x-s.x1)*dx+(y-s.y1)*dy)/l2))
+	}
+	return insideCircle(x, y, s.x1+t*dx, s.y1+t*dy, r)
+}
+
+// logoBox mengembalikan sisi kotak logo dalam satuan sisi tile.
+func logoBox(size int, v variant) float64 {
+	switch {
+	case size <= smallMaxSize:
+		return boxSmall
+	case v == variantMaskable:
+		return boxMaskable
+	}
+	return boxRounded
 }
 
 // render menggambar ikon pada kanvas persegi berukuran size.
-func render(size int) *image.NRGBA {
+func render(size int, v variant) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, size, size))
-	l := layoutFor(float64(size))
+	fs := float64(size)
+	box := logoBox(size, v) * fs
+	origin := (fs - box) / 2
+	scale := 64 / box
+	compact := size <= smallMaxSize
+	radius := fs * cornerRadius
 
 	// Supersampling per piksel untuk tepi yang halus: warna dirata-rata dari
 	// sampel yang mengenai ikon, alpha dari porsi sampel itu.
@@ -195,9 +273,14 @@ func render(size int) *image.NRGBA {
 			var r, g, b, hit int
 			for sy := range ss {
 				for sx := range ss {
-					c, ok := l.colorAt(float64(px)+(float64(sx)+0.5)/ss, float64(py)+(float64(sy)+0.5)/ss)
-					if !ok {
+					x := float64(px) + (float64(sx)+0.5)/ss
+					y := float64(py) + (float64(sy)+0.5)/ss
+					if v == variantRounded && !insideRounded(x, y, 0, 0, fs, fs, radius) {
 						continue
+					}
+					c := tile
+					if glyphAt((x-origin)*scale, (y-origin)*scale, compact) {
+						c = mark
 					}
 					r, g, b, hit = r+int(c.R), g+int(c.G), b+int(c.B), hit+1
 				}
@@ -214,31 +297,26 @@ func render(size int) *image.NRGBA {
 	return img
 }
 
-// buildSVG menulis geometri yang sama sebagai favicon vektor.
+// buildSVG menulis tile bulat dengan logo R1 sebagai ikon vektor. Jendela dan
+// trapesium digambar dengan warna tile di atas badan, bukan lubang sungguhan,
+// karena latarnya memang tile.
 func buildSVG() string {
-	const size = 64
-	l := layoutFor(size)
 	hex := func(c color.NRGBA) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }
-	f := func(v float64) string {
-		return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", v), "0"), ".")
-	}
+	box := boxRounded * 64
+	origin := (64 - box) / 2
+	scale := box / 64
 
 	var s strings.Builder
-	fmt.Fprintf(&s, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">`+"\n", size, size)
+	s.WriteString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` + "\n")
 	s.WriteString("  <!-- Dibuat scripts/icon; ubah geometrinya di sana, bukan di berkas ini. -->\n")
-	fmt.Fprintf(&s, `  <clipPath id="tile"><rect x="%s" y="%s" width="%s" height="%s" rx="%s"/></clipPath>`+"\n",
-		f(l.x0), f(l.y0), f(l.side), f(l.side), f(l.radius))
-	s.WriteString(`  <g clip-path="url(#tile)">` + "\n")
-	fmt.Fprintf(&s, `    <rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>`+"\n",
-		f(l.x0), f(l.y0), f(l.side), f(l.split-l.y0), hex(cover))
-	fmt.Fprintf(&s, `    <rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>`+"\n",
-		f(l.x0), f(l.split), f(l.side), f(l.y0+l.side-l.split), hex(fill))
-	s.WriteString("  </g>\n")
-	for _, b := range l.bars {
-		fmt.Fprintf(&s, `  <rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s"/>`+"\n",
-			f(b.cx-b.w/2), f(b.cy-b.h/2), f(b.w), f(b.h), f(b.w/2), hex(wave))
-	}
-	s.WriteString("</svg>\n")
+	fmt.Fprintf(&s, `  <rect width="64" height="64" rx="%.1f" fill="%s"/>`+"\n", 64*cornerRadius, hex(tile))
+	fmt.Fprintf(&s, `  <g transform="translate(%.2f %.2f) scale(%.2f)">`+"\n", origin, origin, scale)
+	fmt.Fprintf(&s, `    <rect x="3" y="8" width="58" height="48" rx="9" fill="%s"/>`+"\n", hex(mark))
+	fmt.Fprintf(&s, `    <rect x="9" y="16" width="46" height="23" rx="5.5" fill="%s"/>`+"\n", hex(tile))
+	fmt.Fprintf(&s, `    <path d="M18.5 56 L22.5 46 H41.5 L45.5 56" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+"\n", hex(tile))
+	fmt.Fprintf(&s, `    <path d="M17.5 20 V35 M19.4 27.5 L26.5 20 M19.4 27.5 L26.5 35" fill="none" stroke="%s" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`+"\n", hex(mark))
+	fmt.Fprintf(&s, `    <circle cx="42.5" cy="27.5" r="6.4" fill="%s"/>`+"\n", hex(mark))
+	s.WriteString("  </g>\n</svg>\n")
 	return s.String()
 }
 
@@ -264,7 +342,7 @@ func previewSheet() *image.NRGBA {
 		}
 		x := gap
 		for _, s := range previewSizes {
-			icon := render(s)
+			icon := render(s, variantRounded)
 			top := row*rowH + gap + (48-s)*scale/2
 			for iy := range s * scale {
 				for ix := range s * scale {
@@ -296,15 +374,6 @@ func insideRounded(x, y, x0, y0, x1, y1, r float64) bool {
 	return dx*dx+dy*dy <= r*r
 }
 
-// insideCapsule melaporkan apakah titik berada di dalam bar berujung bulat.
-func insideCapsule(x, y float64, b bar) bool {
-	r := b.w / 2
-	half := math.Max(0, b.h/2-r)
-	dy := math.Max(0, math.Abs(y-b.cy)-half)
-	dx := x - b.cx
-	return dx*dx+dy*dy <= r*r
-}
-
 // icoEntry adalah satu entri direktori ICO.
 type icoEntry struct {
 	Width, Height   uint8 // 0 berarti 256
@@ -322,7 +391,7 @@ func buildICO(sizes []int) ([]byte, error) {
 		if s < 1 || s > 256 {
 			return nil, fmt.Errorf("ukuran %d di luar 1..256", s)
 		}
-		images[i] = encodePNG(render(s))
+		images[i] = encodePNG(render(s, variantRounded))
 	}
 
 	var out bytes.Buffer

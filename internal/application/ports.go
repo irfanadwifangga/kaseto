@@ -10,7 +10,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // ToolStatus adalah hasil discovery satu tool eksternal.

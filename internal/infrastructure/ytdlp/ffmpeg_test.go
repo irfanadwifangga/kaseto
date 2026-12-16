@@ -3,7 +3,7 @@ package ytdlp
 import (
 	"testing"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // yt-dlp harus memakai FFmpeg yang sama dengan yang ditemukan aplikasi,

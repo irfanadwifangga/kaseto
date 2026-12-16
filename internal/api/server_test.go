@@ -8,10 +8,10 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/api"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/config"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/api"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/config"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 const (

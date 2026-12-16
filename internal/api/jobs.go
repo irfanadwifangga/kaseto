@@ -8,8 +8,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // heartbeatInterval menjaga koneksi SSE tetap hidup melewati idle timeout

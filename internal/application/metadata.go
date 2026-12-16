@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // MediaCache menyimpan hasil metadata agar analisis berulang tidak

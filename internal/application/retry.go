@@ -3,7 +3,7 @@ package application
 import (
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // Kebijakan auto-retry. Lihat planning §19 "Klasifikasi error dan kebijakan

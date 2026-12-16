@@ -2,9 +2,9 @@
 
 ## Getting help
 
-Start with the [English documentation](docs/README.en.md) or [Indonesian documentation](docs/README.id.md) for installation, tool setup, usage, and known limitations. Download the app from [GitHub Releases](https://github.com/irfanadwifangga/yt-to-mp3/releases).
+Start with the [English documentation](docs/README.en.md) or [Indonesian documentation](docs/README.id.md) for installation, tool setup, usage, and known limitations. Download the app from [GitHub Releases](https://github.com/irfanadwifangga/kaseto/releases).
 
-Search [existing issues](https://github.com/irfanadwifangga/yt-to-mp3/issues) before opening a new one. If you still need help, open an issue and describe your question and what you have tried. Community support depends on contributor availability; there is no guaranteed response time.
+Search [existing issues](https://github.com/irfanadwifangga/kaseto/issues) before opening a new one. If you still need help, open an issue and describe your question and what you have tried. Community support depends on contributor availability; there is no guaranteed response time.
 
 ## Choosing where to report
 

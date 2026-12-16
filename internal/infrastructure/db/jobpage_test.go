@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/db"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/db"
 )
 
 func TestTrimPersistenceAndIndependentDeduplication(t *testing.T) {

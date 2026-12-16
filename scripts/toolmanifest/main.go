@@ -38,7 +38,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/tools"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/tools"
 )
 
 const manifestPath = "internal/infrastructure/tools/manifest.json"

@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-MODULE := github.com/irfanadwifangga/yt-to-mp3
+MODULE := github.com/irfanadwifangga/kaseto
 
 # Tanpa redirect ke /dev/null: pada Windows, path sh.exe milik Git memuat
 # spasi sehingga Make gagal memakainya untuk $(shell ...) dan jatuh ke

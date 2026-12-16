@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // MediaTTL adalah umur cache metadata.

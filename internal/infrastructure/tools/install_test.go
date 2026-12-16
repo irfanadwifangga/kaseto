@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // newManager menyiapkan Manager yang mengarah ke direktori sementara dan

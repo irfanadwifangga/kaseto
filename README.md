@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="web/public/icon-192.png" width="96" height="96" alt="YouTube to MP3 & MP4 icon">
+  <img src="web/public/icon-192.png" width="96" height="96" alt="Kaseto icon">
 </p>
 
-<h1 align="center">YouTube to MP3 &amp; MP4</h1>
+<h1 align="center">Kaseto</h1>
 
 <p align="center">
   Turn YouTube videos into tagged MP3 audio or MP4 video, entirely on your own computer.<br>
@@ -10,12 +10,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/irfanadwifangga/yt-to-mp3/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/irfanadwifangga/yt-to-mp3"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/irfanadwifangga/yt-to-mp3"></a>
+  <a href="https://github.com/irfanadwifangga/kaseto/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/irfanadwifangga/kaseto"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/irfanadwifangga/kaseto"></a>
 </p>
 
 <p align="center">
-  <a href="https://yt-to-mp3-app.vercel.app">Website</a> ·
+  <a href="https://kaseto.vercel.app">Website</a> ·
   <a href="#download--unduh">Download</a> ·
   <a href="docs/README.en.md">Documentation (English)</a> ·
   <a href="docs/README.id.md">Dokumentasi (Bahasa Indonesia)</a> ·
@@ -27,7 +27,7 @@
 
 ## English
 
-YouTube to MP3 & MP4 is a desktop app that runs locally: paste a YouTube link, check the preview, and get an MP3 with the title, artist, cover art, and (for YouTube Music tracks) album and release year already filled in, or an MP4 video from 360p up to the best resolution available. Nothing is uploaded to a cloud service, and there is no account to create.
+Kaseto (formerly YouTube to MP3 & MP4) is a desktop app that runs locally: paste a YouTube link, check the preview, and get an MP3 with the title, artist, cover art, and (for YouTube Music tracks) album and release year already filled in, or an MP4 video from 360p up to the best resolution available. Nothing is uploaded to a cloud service, and there is no account to create.
 
 - **Paste and go** — analysis starts as soon as the link is complete.
 - **Audio or video, in many formats** — MP3, M4A, Opus, OGG, FLAC, or WAV; MP4, MKV, MOV, WebM, AVI, or FLV.
@@ -42,7 +42,7 @@ Read the [full documentation](docs/README.en.md) for installation, usage, develo
 
 ## Bahasa Indonesia
 
-YouTube to MP3 & MP4 adalah aplikasi desktop yang berjalan lokal: tempel tautan YouTube, periksa pratinjaunya, lalu dapatkan MP3 dengan judul, artis, sampul, dan (untuk lagu YouTube Music) album serta tahun rilis yang sudah terisi, atau video MP4 dari 360p sampai resolusi terbaik yang tersedia. Tidak ada yang diunggah ke layanan cloud, dan tidak perlu membuat akun.
+Kaseto (sebelumnya YouTube to MP3 & MP4) adalah aplikasi desktop yang berjalan lokal: tempel tautan YouTube, periksa pratinjaunya, lalu dapatkan MP3 dengan judul, artis, sampul, dan (untuk lagu YouTube Music) album serta tahun rilis yang sudah terisi, atau video MP4 dari 360p sampai resolusi terbaik yang tersedia. Tidak ada yang diunggah ke layanan cloud, dan tidak perlu membuat akun.
 
 - **Tempel dan jalan** — analisis dimulai begitu tautannya lengkap.
 - **Audio atau video, dalam banyak format** — MP3, M4A, Opus, OGG, FLAC, atau WAV; MP4, MKV, MOV, WebM, AVI, atau FLV.
@@ -59,20 +59,20 @@ Baca [dokumentasi lengkap](docs/README.id.md) untuk instalasi, cara pakai, penge
 
 ## Download / Unduh
 
-Get the latest version from the [official website](https://yt-to-mp3-app.vercel.app) or the [Releases page](https://github.com/irfanadwifangga/yt-to-mp3/releases/latest). / Ambil versi terbaru dari [situs resmi](https://yt-to-mp3-app.vercel.app) atau [halaman Releases](https://github.com/irfanadwifangga/yt-to-mp3/releases/latest).
+Get the latest version from the [official website](https://kaseto.vercel.app) or the [Releases page](https://github.com/irfanadwifangga/kaseto/releases/latest). / Ambil versi terbaru dari [situs resmi](https://kaseto.vercel.app) atau [halaman Releases](https://github.com/irfanadwifangga/kaseto/releases/latest).
 
 | Platform | File | Notes / Catatan |
 | --- | --- | --- |
-| Windows (recommended / disarankan) | `yt-to-mp3_<version>_windows_amd64_setup.exe` | Installer, no admin rights needed / tanpa hak admin |
-| Windows (portable) | `yt-to-mp3_<version>_windows_amd64.zip` | Extract and run / ekstrak lalu jalankan |
-| macOS | `yt-to-mp3_<version>_darwin_arm64.tar.gz` · `…_darwin_amd64.tar.gz` | Apple Silicon · Intel |
-| Linux | `yt-to-mp3_<version>_linux_amd64.tar.gz` · `…_linux_arm64.tar.gz` | x86-64 · ARM64 |
+| Windows (recommended / disarankan) | `kaseto_<version>_windows_amd64_setup.exe` | Installer, no admin rights needed / tanpa hak admin |
+| Windows (portable) | `kaseto_<version>_windows_amd64.zip` | Extract and run / ekstrak lalu jalankan |
+| macOS | `kaseto_<version>_darwin_arm64.tar.gz` · `…_darwin_amd64.tar.gz` | Apple Silicon · Intel |
+| Linux | `kaseto_<version>_linux_amd64.tar.gz` · `…_linux_arm64.tar.gz` | x86-64 · ARM64 |
 
 **Verify before running. / Verifikasi sebelum menjalankan.** Every release includes `checksums.txt` (SHA-256), and the Windows installer also has its own `.sha256` file. / Setiap rilis menyertakan `checksums.txt` (SHA-256), dan installer Windows punya berkas `.sha256` sendiri.
 
 ```powershell
 # Windows (PowerShell)
-Get-FileHash .\yt-to-mp3_<version>_windows_amd64_setup.exe -Algorithm SHA256
+Get-FileHash .\kaseto_<version>_windows_amd64_setup.exe -Algorithm SHA256
 ```
 
 ```bash
@@ -80,7 +80,7 @@ Get-FileHash .\yt-to-mp3_<version>_windows_amd64_setup.exe -Algorithm SHA256
 sha256sum -c checksums.txt --ignore-missing
 
 # macOS (compare the two lines by eye / bandingkan kedua baris)
-shasum -a 256 yt-to-mp3_<version>_darwin_arm64.tar.gz
+shasum -a 256 kaseto_<version>_darwin_arm64.tar.gz
 grep darwin_arm64 checksums.txt
 ```
 

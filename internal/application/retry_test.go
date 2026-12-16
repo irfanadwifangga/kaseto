@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 func fixed(v float64) func() float64 { return func() float64 { return v } }

@@ -53,7 +53,7 @@ jobs:
       - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v6
         with:
-          name: yt-to-mp3_${{ env.APP_VERSION }}_archives
+          name: kaseto_${{ env.APP_VERSION }}_archives
           path: |
             dist/*.zip
             dist/*.tar.gz
@@ -111,6 +111,6 @@ jobs:
       - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v6
         with:
-          name: yt-to-mp3_${{ env.APP_VERSION }}_windows_amd64_setup
+          name: kaseto_${{ env.APP_VERSION }}_windows_amd64_setup
           path: dist/*_setup.exe*
           retention-days: 7

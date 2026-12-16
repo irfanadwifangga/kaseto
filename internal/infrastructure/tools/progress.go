@@ -3,7 +3,7 @@ package tools
 import (
 	"sync"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/application"
 )
 
 // progressState menyimpan kemajuan instalasi yang sedang berjalan.

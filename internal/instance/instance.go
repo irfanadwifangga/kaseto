@@ -15,7 +15,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/version"
+	"github.com/irfanadwifangga/kaseto/internal/version"
 )
 
 // Info adalah isi runtime.json.

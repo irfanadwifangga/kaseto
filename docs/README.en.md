@@ -1,10 +1,10 @@
-# YouTube to MP3 & MP4
+# Kaseto
 
 **English** · [Bahasa Indonesia](README.id.md)
 
-A local desktop app that converts YouTube videos to MP3 audio or MP4 video (technical name: `yt-to-mp3`, used for the repository, executable, and data directory): a single Go binary that runs a loopback server and serves an embedded React SPA. There is no cloud service; all work and data stay on your machine.
+A local desktop app that converts YouTube videos to MP3 audio or MP4 video (formerly "YouTube to MP3 & MP4"; the technical name `yt-to-mp3` is still used for the executable, install folder, and data directory): a single Go binary that runs a loopback server and serves an embedded React SPA. There is no cloud service; all work and data stay on your machine.
 
-> **Status: core features and hardening are done.** Analysis, queue, conversion, history, settings, one-click tool installation, logging, housekeeping, and idle shutdown all work, and the measured NFR targets pass. The latest version is always on the [Releases](https://github.com/irfanadwifangga/yt-to-mp3/releases/latest) page, and binaries are not signed. Read [Known limitations](#known-limitations) before use.
+> **Status: core features and hardening are done.** Analysis, queue, conversion, history, settings, one-click tool installation, logging, housekeeping, and idle shutdown all work, and the measured NFR targets pass. The latest version is always on the [Releases](https://github.com/irfanadwifangga/kaseto/releases/latest) page, and binaries are not signed. Read [Known limitations](#known-limitations) before use.
 
 ## Features
 
@@ -39,7 +39,7 @@ A local desktop app that converts YouTube videos to MP3 audio or MP4 video (tech
 
 ## Installation
 
-**Windows:** download `yt-to-mp3_<version>_windows_amd64_setup.exe` from the [official website](https://yt-to-mp3-app.vercel.app) or the Releases page and run it. No admin rights are needed. The installer creates a Start Menu shortcut, and the app can be uninstalled from **Settings → Apps**. Uninstalling keeps your history and converted files.
+**Windows:** download `kaseto_<version>_windows_amd64_setup.exe` from the [official website](https://kaseto.vercel.app) or the Releases page and run it. No admin rights are needed. The installer creates a Start Menu shortcut, and the app can be uninstalled from **Settings → Apps**. Uninstalling keeps your history and converted files.
 
 The installer and executable are not signed yet, so SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**. Compare the file with the `.sha256` on the release page if you want to be sure the download is intact.
 
@@ -161,9 +161,9 @@ Some tests run real processes — the process tree termination test spawns a chi
 
 ### Releasing
 
-GoReleaser builds releases from `v*` tags through the **Release** workflow: archives for windows/amd64, linux/amd64, linux/arm64, darwin/amd64, and darwin/arm64 named `yt-to-mp3_<version>_<os>_<arch>`, plus `checksums.txt`. The release is created as a **draft** and only becomes public after it is published by hand from the Releases page. The changelog for each version is on the [Releases](https://github.com/irfanadwifangga/yt-to-mp3/releases) page.
+GoReleaser builds releases from `v*` tags through the **Release** workflow: archives for windows/amd64, linux/amd64, linux/arm64, darwin/amd64, and darwin/arm64 named `kaseto_<version>_<os>_<arch>`, plus `checksums.txt`. The release is created as a **draft** and only becomes public after it is published by hand from the Releases page. The changelog for each version is on the [Releases](https://github.com/irfanadwifangga/kaseto/releases) page.
 
-Before pushing a new tag, you can validate the pipeline by running the **Release** workflow manually (snapshot mode, no release is created). Its artifacts are named after the files inside them, such as `yt-to-mp3_<version>_windows_amd64_setup`. You can also run a snapshot locally when goreleaser v2 is installed:
+Before pushing a new tag, you can validate the pipeline by running the **Release** workflow manually (snapshot mode, no release is created). Its artifacts are named after the files inside them, such as `kaseto_<version>_windows_amd64_setup`. You can also run a snapshot locally when goreleaser v2 is installed:
 
 ```bash
 make release-snapshot
@@ -180,7 +180,7 @@ For a local build with the icon and version info, run `make winres` before `go b
 
 ## Architecture overview
 
-![Architecture overview of YouTube to MP3 & MP4: backend, embedded UI, local state and platform, and conversion tools](diagram-ytmp3.png)
+![Architecture overview of Kaseto: backend, embedded UI, local state and platform, and conversion tools](diagram-ytmp3.png)
 
 The diagram shows how the pieces fit together at runtime:
 
@@ -265,7 +265,7 @@ A local server is not a private server: any website the user has open can send r
 
 - **One-click FFmpeg updates are Windows only.** yt-dlp can be updated from **Settings → Tools** on every system (verified against the `SHA2-256SUMS` of its official release). On Windows, FFmpeg can be too (verified against the SHA-256 digest GitHub publishes for the release file); the new copy goes into the app's own tools folder, and an FFmpeg installed with winget is left untouched. On Linux and macOS, FFmpeg follows the pinned manifest; to move it forward, run `make update-tools` and commit.
 - **The binaries and installer are not signed**, so SmartScreen on Windows and Gatekeeper on macOS warn on first launch.
-- **The app only tells you when a new version is available**; it does not update itself, so download the new installer from the Releases page. The check reads GitHub releases of `irfanadwifangga/yt-to-mp3`.
+- **The app only tells you when a new version is available**; it does not update itself, so download the new installer from the Releases page. The check reads GitHub releases of `irfanadwifangga/kaseto`.
 - **The Windows app window is Microsoft Edge running with a separate profile**, not a native window. If Edge is missing, the UI falls back to the default browser, and closing that tab no longer quits the app right away; idle shutdown ends it later.
 
 Deliberately unsupported: live streams, videos that require sign-in or are age-restricted, and free choice of codecs or encoder parameters (each format has one fixed target codec). The full list is in the [non-goals](yt-to-mp3-go-planning.md#3-non-goals).

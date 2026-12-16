@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // Kode transport. Kode bisnis dimiliki paket domain; yang di bawah ini

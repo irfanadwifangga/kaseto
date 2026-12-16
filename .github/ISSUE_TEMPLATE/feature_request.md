@@ -23,6 +23,6 @@ Mention relevant platforms, formats, or workflows. Add screenshots or mockups if
 ## Checks
 
 - [ ] I searched existing issues for similar requests.
-- [ ] I checked the project's scope and non-goals in the [design plan](https://github.com/irfanadwifangga/yt-to-mp3/blob/main/docs/yt-to-mp3-go-planning.md).
+- [ ] I checked the project's scope and non-goals in the [design plan](https://github.com/irfanadwifangga/kaseto/blob/main/docs/yt-to-mp3-go-planning.md).
 
 If this request would change a non-goal, explain why that scope should be reconsidered.

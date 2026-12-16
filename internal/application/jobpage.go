@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 type JobPage struct {

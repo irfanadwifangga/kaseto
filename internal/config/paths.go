@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/version"
+	"github.com/irfanadwifangga/kaseto/internal/version"
 )
 
 // Paths memuat seluruh lokasi yang dipakai aplikasi. Lihat docs planning

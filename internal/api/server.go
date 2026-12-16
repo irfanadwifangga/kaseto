@@ -18,9 +18,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/config"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/preview"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/config"
+	"github.com/irfanadwifangga/kaseto/internal/preview"
 )
 
 // Options adalah dependensi yang disuntikkan ke Server.

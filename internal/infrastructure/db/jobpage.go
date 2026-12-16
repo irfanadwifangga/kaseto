@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // Count and page are read from one snapshot so totals match the displayed rows.

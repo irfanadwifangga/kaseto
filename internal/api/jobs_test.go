@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/api"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/api"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 func TestCreateJob(t *testing.T) {

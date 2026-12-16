@@ -27,15 +27,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/adapters"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/db"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/ffmpeg"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/fs"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/tools"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/ytdlp"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/worker"
+	"github.com/irfanadwifangga/kaseto/internal/adapters"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/db"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/ffmpeg"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/fs"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/tools"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/ytdlp"
+	"github.com/irfanadwifangga/kaseto/internal/worker"
 )
 
 // Variabel lingkungan yang mengendalikan yt-dlp palsu. Proses anak mewarisi

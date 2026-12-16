@@ -2,7 +2,7 @@
 
 ## Our commitment
 
-The YouTube to MP3 & MP4 community welcomes everyone, regardless of age, disability, background, ethnicity, gender identity or expression, level of experience, nationality, appearance, religion, or sexual orientation. We are committed to providing a welcoming, safe, and harassment-free environment.
+The Kaseto community welcomes everyone, regardless of age, disability, background, ethnicity, gender identity or expression, level of experience, nationality, appearance, religion, or sexual orientation. We are committed to providing a welcoming, safe, and harassment-free environment.
 
 ## Expected behavior
 

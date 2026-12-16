@@ -3,8 +3,8 @@ package main
 import (
 	"strconv"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/config"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/config"
 )
 
 // Adapter infrastructure ke port application ada di internal/adapters,

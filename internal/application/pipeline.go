@@ -11,7 +11,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // Bobot fase pada progress keseluruhan. Unduhan mendominasi karena di

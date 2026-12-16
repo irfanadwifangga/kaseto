@@ -10,10 +10,10 @@
 
 ; Nama yang dilihat pengguna. Nama teknis (folder instalasi, nama exe, AppId)
 ; tetap yt-to-mp3 supaya pembaruan mengenali instalasi lama.
-#define DisplayName "YouTube to MP3 & MP4"
+#define DisplayName "Kaseto"
 ; Teks kotak centang memperlakukan & sebagai penanda tombol pintas, jadi di
 ; sana & harus ditulis ganda supaya tampil apa adanya.
-#define DisplayNameLabel "YouTube to MP3 && MP4"
+#define DisplayNameLabel "Kaseto"
 
 #ifndef AppVersion
   #define AppVersion "0.0.0-dev"
@@ -42,7 +42,7 @@ LicenseFile=..\..\LICENSE
 SetupIconFile=yt-to-mp3.ico
 UninstallDisplayIcon={app}\yt-to-mp3.exe
 UninstallDisplayName={#DisplayName}
-OutputBaseFilename=yt-to-mp3_{#AppVersion}_windows_amd64_setup
+OutputBaseFilename=kaseto_{#AppVersion}_windows_amd64_setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -72,6 +72,9 @@ Type: files; Name: "{autodesktop}\yt-to-mp3.lnk"
 ; Nama tampilan sebelum keluaran video MP4 ditambahkan.
 Type: files; Name: "{autoprograms}\Youtube To MP3 Converter.lnk"
 Type: files; Name: "{autodesktop}\Youtube To MP3 Converter.lnk"
+; Nama tampilan sebelum berganti menjadi Kaseto.
+Type: files; Name: "{autoprograms}\YouTube to MP3 & MP4.lnk"
+Type: files; Name: "{autodesktop}\YouTube to MP3 & MP4.lnk"
 
 [Icons]
 Name: "{autoprograms}\{#DisplayName}"; Filename: "{app}\yt-to-mp3.exe"

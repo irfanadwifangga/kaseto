@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/application"
 )
 
 type fakeCounter struct {

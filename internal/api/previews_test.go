@@ -2,9 +2,9 @@ package api_test
 
 import (
 	"context"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/api"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/config"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/preview"
+	"github.com/irfanadwifangga/kaseto/internal/api"
+	"github.com/irfanadwifangga/kaseto/internal/config"
+	"github.com/irfanadwifangga/kaseto/internal/preview"
 	"net/http"
 	"net/http/httptest"
 	"os"

@@ -7,8 +7,8 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/api"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/config"
+	"github.com/irfanadwifangga/kaseto/internal/api"
+	"github.com/irfanadwifangga/kaseto/internal/config"
 )
 
 // Hanya request bertoken yang dihitung sebagai pemakaian. Situs lain dapat

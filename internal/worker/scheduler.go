@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // pollInterval adalah jaring pengaman bila sinyal notify terlewat.

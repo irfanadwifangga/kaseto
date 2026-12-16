@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // PresetRepository membaca definisi preset.

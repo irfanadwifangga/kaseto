@@ -1,4 +1,4 @@
-module github.com/irfanadwifangga/yt-to-mp3
+module github.com/irfanadwifangga/kaseto
 
 go 1.27
 

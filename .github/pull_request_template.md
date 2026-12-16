@@ -16,9 +16,9 @@ For visible UI changes, add screenshots when useful. Remove this section if it d
 
 ## Checklist
 
-- [ ] I read the [contribution guidelines](https://github.com/irfanadwifangga/yt-to-mp3/blob/main/CONTRIBUTING.md) and kept this pull request focused.
+- [ ] I read the [contribution guidelines](https://github.com/irfanadwifangga/kaseto/blob/main/CONTRIBUTING.md) and kept this pull request focused.
 - [ ] I added or updated tests for behavior changes, or explained why they are unnecessary.
 - [ ] I updated relevant documentation and both UI translations where needed, or explained what does not apply.
 - [ ] I removed credentials, session tokens, personal data, and generated build output.
 
-<!-- Report security vulnerabilities privately using https://github.com/irfanadwifangga/yt-to-mp3/blob/main/SECURITY.md before opening a public pull request with vulnerability details. -->
+<!-- Report security vulnerabilities privately using https://github.com/irfanadwifangga/kaseto/blob/main/SECURITY.md before opening a public pull request with vulnerability details. -->

@@ -7,7 +7,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // maxDialogTitle membatasi judul dialog yang dikirim klien.

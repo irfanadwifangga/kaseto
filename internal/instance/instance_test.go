@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/instance"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/version"
+	"github.com/irfanadwifangga/kaseto/internal/instance"
+	"github.com/irfanadwifangga/kaseto/internal/version"
 )
 
 // pingServer meniru /api/ping sebuah instance yang sedang berjalan.

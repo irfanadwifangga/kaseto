@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 func TestCanonicalURL(t *testing.T) {

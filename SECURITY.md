@@ -17,7 +17,7 @@ The maintainer will review the report and coordinate any clarification, remediat
 
 ## Versions and dependencies
 
-When possible, check whether the problem affects the [latest release](https://github.com/irfanadwifangga/yt-to-mp3/releases/latest). If you cannot reproduce it there, include the affected version and the difference you observed. Do not assume older releases receive security backports.
+When possible, check whether the problem affects the [latest release](https://github.com/irfanadwifangga/kaseto/releases/latest). If you cannot reproduce it there, include the affected version and the difference you observed. Do not assume older releases receive security backports.
 
 For vulnerabilities in yt-dlp, FFmpeg, or another dependency, report them through the upstream project's security channel as appropriate. Also notify this project privately if its integration or distributed configuration is affected.
 

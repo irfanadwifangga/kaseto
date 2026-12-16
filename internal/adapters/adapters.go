@@ -10,13 +10,13 @@ package adapters
 import (
 	"context"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/browser"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/dialog"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/ffmpeg"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/fs"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/ytdlp"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/browser"
+	"github.com/irfanadwifangga/kaseto/internal/dialog"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/ffmpeg"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/fs"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/ytdlp"
 )
 
 // Downloader memenuhi application.Downloader dengan yt-dlp.

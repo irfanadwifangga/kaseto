@@ -2,7 +2,7 @@ package preview
 
 import (
 	"context"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 	"os"
 	"path/filepath"
 	"testing"

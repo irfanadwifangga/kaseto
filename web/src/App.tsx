@@ -15,7 +15,7 @@ import { Toasts, type Toast } from "./Toasts";
  * Nama aplikasi yang dilihat pengguna, sama dengan version.DisplayName di
  * backend. Nama teknis yt-to-mp3 (folder data, exe) sengaja tidak dipakai di UI.
  */
-const APP_NAME = "YouTube to MP3 & MP4";
+const APP_NAME = "Kaseto";
 
 /** Notifikasi yang terlihat sekaligus; yang lebih lama digeser keluar. */
 const MAX_TOASTS = 4;

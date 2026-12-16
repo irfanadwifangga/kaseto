@@ -29,7 +29,7 @@ npx --yes license-checker --production --start "$ROOT/web" --csv \
   cat <<'HEADER'
 # Third-Party Notices
 
-This file lists third-party software used by YouTube to MP3 & MP4 and their
+This file lists third-party software used by Kaseto and their
 licenses. It is generated automatically during the release build.
 
 ## Go dependencies
@@ -40,7 +40,7 @@ HEADER
 
   while IFS=, read -r mod _url license; do
     # Abaikan modul sendiri.
-    [[ "$mod" == github.com/irfanadwifangga/yt-to-mp3* ]] && continue
+    [[ "$mod" == github.com/irfanadwifangga/kaseto* ]] && continue
     printf '| `%s` | %s |\n' "$mod" "$license"
   done < "$TMP_GO"
 

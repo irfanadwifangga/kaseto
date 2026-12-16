@@ -7,10 +7,10 @@ import (
 
 	"github.com/pressly/goose/v3"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/db"
-	"github.com/irfanadwifangga/yt-to-mp3/migrations"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/db"
+	"github.com/irfanadwifangga/kaseto/migrations"
 )
 
 // Pengguna yang memperbarui aplikasi membawa database yang dibuat versi

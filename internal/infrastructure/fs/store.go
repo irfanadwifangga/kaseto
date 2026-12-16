@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/application"
 )
 
 // maxCollisionAttempts membatasi penomoran sufiks sebelum menyerah.

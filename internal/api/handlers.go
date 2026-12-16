@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/version"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/version"
 )
 
 // pingResponse sengaja minim: endpoint ini publik (tanpa token) karena

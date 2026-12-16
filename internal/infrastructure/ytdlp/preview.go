@@ -2,11 +2,11 @@ package ytdlp
 
 import (
 	"context"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/ffmpeg"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/process"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/tools"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/preview"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/ffmpeg"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/process"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/tools"
+	"github.com/irfanadwifangga/kaseto/internal/preview"
 	"io"
 	"log/slog"
 	"math"

@@ -1,10 +1,10 @@
-# YouTube to MP3 & MP4
+# Kaseto
 
 [English](README.en.md) · **Bahasa Indonesia**
 
-Konverter video YouTube menjadi audio MP3 atau video MP4 berbentuk aplikasi desktop lokal (nama teknis: `yt-to-mp3`, dipakai untuk repositori, exe, dan direktori data): satu berkas program Go yang menjalankan server di loopback dan menyajikan SPA React yang tersemat di dalamnya. Tidak ada layanan komputasi awan; semua pemrosesan dan data tetap di komputermu.
+Konverter video YouTube menjadi audio MP3 atau video MP4 berbentuk aplikasi desktop lokal (sebelumnya bernama "YouTube to MP3 & MP4"; nama teknis `yt-to-mp3` tetap dipakai untuk exe, folder instalasi, dan direktori data): satu berkas program Go yang menjalankan server di loopback dan menyajikan SPA React yang tersemat di dalamnya. Tidak ada layanan komputasi awan; semua pemrosesan dan data tetap di komputermu.
 
-> **Status: fungsi inti dan penguatan keamanan selesai.** Analisis, antrean, konversi, riwayat, setelan, pemasangan perkakas sekali klik, pencatatan log, perawatan data, dan penghentian otomatis saat tidak aktif sudah berjalan, dan target NFR terukur lolos. Versi terbaru selalu ada di halaman [Releases](https://github.com/irfanadwifangga/yt-to-mp3/releases/latest), dan berkas program belum ditandatangani. Baca [Keterbatasan yang diketahui](#keterbatasan-yang-diketahui) sebelum memakai.
+> **Status: fungsi inti dan penguatan keamanan selesai.** Analisis, antrean, konversi, riwayat, setelan, pemasangan perkakas sekali klik, pencatatan log, perawatan data, dan penghentian otomatis saat tidak aktif sudah berjalan, dan target NFR terukur lolos. Versi terbaru selalu ada di halaman [Releases](https://github.com/irfanadwifangga/kaseto/releases/latest), dan berkas program belum ditandatangani. Baca [Keterbatasan yang diketahui](#keterbatasan-yang-diketahui) sebelum memakai.
 
 ## Fitur
 
@@ -39,7 +39,7 @@ Konverter video YouTube menjadi audio MP3 atau video MP4 berbentuk aplikasi desk
 
 ## Instalasi
 
-**Windows:** unduh `yt-to-mp3_<versi>_windows_amd64_setup.exe` dari [situs resmi](https://yt-to-mp3-app.vercel.app) atau halaman Releases lalu jalankan. Tidak perlu hak admin. Pemasang membuat pintasan di Start Menu, dan aplikasi bisa dihapus dari **Settings → Apps**. Menghapus aplikasi tidak menghapus riwayat maupun berkas hasil konversi.
+**Windows:** unduh `kaseto_<versi>_windows_amd64_setup.exe` dari [situs resmi](https://kaseto.vercel.app) atau halaman Releases lalu jalankan. Tidak perlu hak admin. Pemasang membuat pintasan di Start Menu, dan aplikasi bisa dihapus dari **Settings → Apps**. Menghapus aplikasi tidak menghapus riwayat maupun berkas hasil konversi.
 
 Pemasang dan berkas exe belum ditandatangani, sehingga SmartScreen dapat menampilkan "Windows protected your PC". Pilih **More info** lalu **Run anyway**. Cocokkan berkas dengan `.sha256` di halaman rilis bila ingin memastikan unduhannya utuh.
 
@@ -161,9 +161,9 @@ Sebagian pengujian menjalankan proses sungguhan — pengujian penghentian pohon 
 
 ### Rilis
 
-Rilis dibangun GoReleaser dari tag `v*` lewat workflow **Release**: arsip untuk windows/amd64, linux/amd64, linux/arm64, darwin/amd64, dan darwin/arm64 dengan nama `yt-to-mp3_<versi>_<os>_<arch>`, beserta `checksums.txt`. Rilisnya dibuat sebagai **draft** dan baru terlihat publik setelah diterbitkan manual dari halaman Releases. Riwayat perubahan tiap versi ada di halaman [Releases](https://github.com/irfanadwifangga/yt-to-mp3/releases).
+Rilis dibangun GoReleaser dari tag `v*` lewat workflow **Release**: arsip untuk windows/amd64, linux/amd64, linux/arm64, darwin/amd64, dan darwin/arm64 dengan nama `kaseto_<versi>_<os>_<arch>`, beserta `checksums.txt`. Rilisnya dibuat sebagai **draft** dan baru terlihat publik setelah diterbitkan manual dari halaman Releases. Riwayat perubahan tiap versi ada di halaman [Releases](https://github.com/irfanadwifangga/kaseto/releases).
 
-Sebelum memberi tag baru, pipeline-nya bisa divalidasi dengan menjalankan workflow **Release** secara manual (mode snapshot, tidak membuat rilis). Artefaknya dinamai sesuai berkas di dalamnya, misalnya `yt-to-mp3_<versi>_windows_amd64_setup`. Snapshot juga bisa dijalankan lokal bila goreleaser v2 terpasang:
+Sebelum memberi tag baru, pipeline-nya bisa divalidasi dengan menjalankan workflow **Release** secara manual (mode snapshot, tidak membuat rilis). Artefaknya dinamai sesuai berkas di dalamnya, misalnya `kaseto_<versi>_windows_amd64_setup`. Snapshot juga bisa dijalankan lokal bila goreleaser v2 terpasang:
 
 ```bash
 make release-snapshot
@@ -180,7 +180,7 @@ Untuk build lokal dengan ikon dan info versi, jalankan `make winres` sebelum `go
 
 ## Gambaran arsitektur
 
-![Gambaran arsitektur YouTube to MP3 & MP4: backend, UI tersemat, state lokal dan platform, serta tool konversi](diagram-ytmp3.png)
+![Gambaran arsitektur Kaseto: backend, UI tersemat, state lokal dan platform, serta tool konversi](diagram-ytmp3.png)
 
 Diagram ini menunjukkan bagaimana komponen saling terhubung saat aplikasi berjalan:
 
@@ -265,7 +265,7 @@ Server lokal bukan berarti server privat: situs web mana pun yang sedang dibuka 
 
 - **Pembaruan FFmpeg satu klik hanya di Windows.** yt-dlp bisa diperbarui dari **Setelan → Tool** di semua sistem (diverifikasi dengan `SHA2-256SUMS` rilis resminya). Di Windows, FFmpeg juga bisa (diverifikasi dengan digest SHA-256 yang diterbitkan GitHub untuk berkas rilisnya); salinan barunya dipasang di folder tool milik aplikasi, dan FFmpeg yang dipasang lewat winget dibiarkan apa adanya. Di Linux dan macOS, FFmpeg tetap mengikuti manifes dengan versi yang telah ditetapkan; untuk memperbaruinya, jalankan `make update-tools` lalu commit.
 - **Berkas program dan pemasang belum ditandatangani**, sehingga SmartScreen di Windows dan Gatekeeper di macOS memperingatkan saat pertama dijalankan.
-- **Aplikasi hanya memberi tahu bila ada versi baru**, tidak memperbarui dirinya sendiri; unduh installer baru dari halaman rilis. Cek ini membaca rilis GitHub `irfanadwifangga/yt-to-mp3`.
+- **Aplikasi hanya memberi tahu bila ada versi baru**, tidak memperbarui dirinya sendiri; unduh installer baru dari halaman rilis. Cek ini membaca rilis GitHub `irfanadwifangga/kaseto`.
 - **Jendela aplikasi di Windows adalah Microsoft Edge dengan profil terpisah**, bukan jendela bawaan sistem. Bila Edge tidak ada, antarmuka beralih ke peramban bawaan, dan menutup tab itu tidak langsung menghentikan aplikasi; penghentian otomatis saat tidak aktif yang mengakhirinya kemudian.
 
 Sengaja tidak didukung: siaran langsung, video yang memerlukan akun masuk atau dibatasi usia, dan pilihan codec atau parameter encoder bebas (setiap format punya satu codec tujuan yang tetap). Daftar lengkapnya di [non-goals](yt-to-mp3-go-planning.md#3-non-goals).

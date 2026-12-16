@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/process"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/tools"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/process"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/tools"
 )
 
 // stem adalah nama dasar berkas unduhan di dalam direktori kerja job.

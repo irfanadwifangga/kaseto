@@ -4,7 +4,7 @@ package ytdlp
 
 import (
 	"context"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/ffmpeg"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/ffmpeg"
 	"io"
 	"log/slog"
 	"math"

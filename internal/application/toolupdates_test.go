@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 func TestIsNewerVersion(t *testing.T) {
@@ -246,7 +246,7 @@ func TestToolServiceUpdateFFmpeg(t *testing.T) {
 func (f *fakeUpdateSource) Progress() map[string]application.ToolProgress { return nil }
 
 func TestToolServiceAppUpdate(t *testing.T) {
-	const releases = "https://github.com/irfanadwifangga/yt-to-mp3/releases/latest"
+	const releases = "https://github.com/irfanadwifangga/kaseto/releases/latest"
 	enabled := true
 	svc, src, _, _ := newToolFixture(&enabled)
 	src.latest[application.AppUpdateKey] = "1.2.0"
@@ -295,7 +295,7 @@ func TestToolServiceCekSegeraBilaVersiAplikasiBelumDiketahui(t *testing.T) {
 	if err := svc.CheckUpdates(ctx); err != nil {
 		t.Fatal(err)
 	}
-	svc.SetApp("0.1.0", "https://github.com/irfanadwifangga/yt-to-mp3/releases/latest")
+	svc.SetApp("0.1.0", "https://github.com/irfanadwifangga/kaseto/releases/latest")
 	if !svc.Due() {
 		t.Fatal("tidak jatuh tempo walau versi aplikasi belum pernah diketahui")
 	}
@@ -321,7 +321,7 @@ func TestToolServiceCekSegeraBilaVersiAplikasiBelumDiketahui(t *testing.T) {
 // boleh membuat "versi terbaru" tampil lebih rendah daripada versi terpasang,
 // dan harus memicu cek ulang tanpa menunggu seminggu.
 func TestToolServiceHasilCekLebihLamaDariVersiTerpasang(t *testing.T) {
-	const releases = "https://github.com/irfanadwifangga/yt-to-mp3/releases/latest"
+	const releases = "https://github.com/irfanadwifangga/kaseto/releases/latest"
 	enabled := true
 	svc, src, _, _ := newToolFixture(&enabled)
 	src.latest[application.AppUpdateKey] = "0.1.1"

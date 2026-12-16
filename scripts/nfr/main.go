@@ -32,9 +32,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/db"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/instance"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/version"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/db"
+	"github.com/irfanadwifangga/kaseto/internal/instance"
+	"github.com/irfanadwifangga/kaseto/internal/version"
 )
 
 const (

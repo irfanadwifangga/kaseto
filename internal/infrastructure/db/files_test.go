@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/db"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/db"
 )
 
 // Penanda hilang harus bisa dibalik: berkas di drive eksternal yang dicabut

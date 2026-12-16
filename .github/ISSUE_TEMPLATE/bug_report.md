@@ -4,7 +4,7 @@ about: Report a reproducible problem with the app
 title: "[Bug] "
 ---
 
-<!-- For security vulnerabilities, do not submit this public issue. Follow https://github.com/irfanadwifangga/yt-to-mp3/blob/main/SECURITY.md instead. -->
+<!-- For security vulnerabilities, do not submit this public issue. Follow https://github.com/irfanadwifangga/kaseto/blob/main/SECURITY.md instead. -->
 
 ## What happened?
 

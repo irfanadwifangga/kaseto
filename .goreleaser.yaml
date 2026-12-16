@@ -5,7 +5,7 @@
 #   goreleaser release --snapshot --clean
 version: 2
 
-project_name: yt-to-mp3
+project_name: kaseto
 
 before:
   hooks:
@@ -28,8 +28,8 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/irfanadwifangga/yt-to-mp3/internal/version.Version={{ .Version }}
-      - -X github.com/irfanadwifangga/yt-to-mp3/internal/version.Commit={{ .ShortCommit }}
+      - -X github.com/irfanadwifangga/kaseto/internal/version.Version={{ .Version }}
+      - -X github.com/irfanadwifangga/kaseto/internal/version.Commit={{ .ShortCommit }}
     goos: [linux, darwin]
     goarch: [amd64, arm64]
 
@@ -46,8 +46,8 @@ builds:
       - -trimpath
     ldflags:
       - -s -w -H windowsgui
-      - -X github.com/irfanadwifangga/yt-to-mp3/internal/version.Version={{ .Version }}
-      - -X github.com/irfanadwifangga/yt-to-mp3/internal/version.Commit={{ .ShortCommit }}
+      - -X github.com/irfanadwifangga/kaseto/internal/version.Version={{ .Version }}
+      - -X github.com/irfanadwifangga/kaseto/internal/version.Commit={{ .ShortCommit }}
     goos: [windows]
     goarch: [amd64]
     hooks:
@@ -101,7 +101,7 @@ release:
   draft: true
   prerelease: auto
   footer: |
-    Windows users only need `yt-to-mp3_<version>_windows_amd64_setup.exe`;
+    Windows users only need `kaseto_<version>_windows_amd64_setup.exe`;
     the Windows zip is for portable use.
 
     Binaries are not signed yet. On Windows, SmartScreen may show a warning;

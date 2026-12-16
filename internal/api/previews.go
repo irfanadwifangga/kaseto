@@ -2,7 +2,7 @@ package api
 
 import (
 	"encoding/json"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 	"net/http"
 )
 

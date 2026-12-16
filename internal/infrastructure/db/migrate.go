@@ -8,7 +8,7 @@ import (
 
 	"github.com/pressly/goose/v3"
 
-	"github.com/irfanadwifangga/yt-to-mp3/migrations"
+	"github.com/irfanadwifangga/kaseto/migrations"
 )
 
 // Migrate menjalankan seluruh migrasi yang belum diterapkan.

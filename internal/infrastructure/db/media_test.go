@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/db"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/db"
 )
 
 // Data rilis dari katalog musik harus bertahan melewati cache, karena

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/application"
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/application"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // newDiscardLogger membuat logger yang membuang seluruh output agar keluaran
@@ -395,6 +395,6 @@ func (f *fakeTools) Progress() map[string]application.ToolProgress {
 func (f *fakeTools) AppUpdate() application.AppUpdate {
 	return application.AppUpdate{
 		Current: "1.0.0", Latest: "1.1.0", UpdateAvailable: true,
-		ReleaseURL: "https://github.com/irfanadwifangga/yt-to-mp3/releases/latest",
+		ReleaseURL: "https://github.com/irfanadwifangga/kaseto/releases/latest",
 	}
 }

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 const MaxFileBytes int64 = 80 << 20

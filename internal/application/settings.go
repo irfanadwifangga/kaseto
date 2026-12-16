@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // Kunci setelan yang dapat diubah pengguna. Set ini tertutup: kunci di luar

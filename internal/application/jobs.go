@@ -12,7 +12,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // JobScope mengelompokkan status untuk daftar di UI.

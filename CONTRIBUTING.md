@@ -1,10 +1,10 @@
 # Contributing
 
-Contributions to YouTube to MP3 & MP4 are welcome, including bug reports, documentation, translations, tests, and code. Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+Contributions to Kaseto are welcome, including bug reports, documentation, translations, tests, and code. Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before you start
 
-- Search existing [issues](https://github.com/irfanadwifangga/yt-to-mp3/issues) and [pull requests](https://github.com/irfanadwifangga/yt-to-mp3/pulls) before opening a new one.
+- Search existing [issues](https://github.com/irfanadwifangga/kaseto/issues) and [pull requests](https://github.com/irfanadwifangga/kaseto/pulls) before opening a new one.
 - For a substantial feature or architectural change, open an issue to discuss the approach before implementing it.
 - Keep changes focused on one problem. Small fixes and documentation corrections can go directly to a pull request.
 - Check the project scope and non-goals in the [design plan](docs/yt-to-mp3-go-planning.md).
@@ -28,8 +28,8 @@ You will need:
 Fork the repository on GitHub, clone your fork, and create a branch:
 
 ```sh
-git clone https://github.com/YOUR-USERNAME/yt-to-mp3.git
-cd yt-to-mp3
+git clone https://github.com/YOUR-USERNAME/kaseto.git
+cd kaseto
 git switch -c docs/describe-your-change
 ```
 

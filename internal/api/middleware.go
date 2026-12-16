@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/domain"
+	"github.com/irfanadwifangga/kaseto/internal/domain"
 )
 
 // maxBodyBytes membatasi ukuran body request API.

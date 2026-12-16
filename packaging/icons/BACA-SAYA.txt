@@ -1,4 +1,4 @@
-Ikon YouTube to MP3 & MP4
+Ikon Kaseto
 
 icon.svg                 sumber vektor (edit di Figma / Inkscape)
 icon.ico                 Windows (16, 24, 32, 48, 64, 128, 256 px) -> packaging/windows/

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/process"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/process"
 )
 
 // Test ini menjalankan ulang binary test dirinya sendiri sebagai proses

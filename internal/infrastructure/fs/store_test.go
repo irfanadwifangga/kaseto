@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/irfanadwifangga/yt-to-mp3/internal/infrastructure/fs"
+	"github.com/irfanadwifangga/kaseto/internal/infrastructure/fs"
 )
 
 func newStore(t *testing.T) *fs.Store {

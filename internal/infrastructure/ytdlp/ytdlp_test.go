@@ -59,6 +59,11 @@ func TestMapStderr(t *testing.T) {
 			domain.CodeVideoUnavailable, false,
 		},
 		{
+			"video tidak tersedia",
+			"ERROR: [youtube] AAAAAAAAAAA: This video is unavailable",
+			domain.CodeVideoUnavailable, false,
+		},
+		{
 			"geo block",
 			"ERROR: [youtube] abc: The uploader has not made this video available in your country",
 			domain.CodeGeoBlocked, false,

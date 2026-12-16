@@ -33,6 +33,7 @@ var patterns = []pattern{
 	{"members-only", domain.CodeVideoPrivate, domain.ClassPermanent},
 	{"video has been removed", domain.CodeVideoUnavailable, domain.ClassPermanent},
 	{"video unavailable", domain.CodeVideoUnavailable, domain.ClassPermanent},
+	{"video is unavailable", domain.CodeVideoUnavailable, domain.ClassPermanent},
 	{"this video is not available", domain.CodeVideoUnavailable, domain.ClassPermanent},
 	// Deteksi livestream yang sesungguhnya memakai field is_live pada JSON;
 	// pola di bawah hanya jaring pengaman. Sengaja spesifik: substring

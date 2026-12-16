@@ -89,3 +89,21 @@ it("keeps the choice when the write fails", async () => {
   expect(currentTheme()).toBe("dark");
   expect(document.documentElement.dataset.theme).toBe("dark");
 });
+
+it("sends writes one at a time so the last choice wins on the server", async () => {
+  let release = () => {};
+  const update = vi.mocked(api.updateSettings);
+  update.mockClear();
+  update.mockImplementationOnce(
+    () => new Promise((resolve) => (release = () => resolve({ settings: [] }))),
+  );
+  update.mockResolvedValue({ settings: [] });
+
+  chooseTheme("dark");
+  chooseTheme("light");
+  await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+  release();
+
+  await vi.waitFor(() => expect(update).toHaveBeenCalledTimes(2));
+  expect(update).toHaveBeenLastCalledWith({ ui_theme: "light" });
+});

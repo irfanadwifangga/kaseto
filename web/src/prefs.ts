@@ -85,19 +85,21 @@ export function useHydratePrefs(retry: unknown): void {
   }, [retry]);
 }
 
-async function persist(key: PrefKey, value: string) {
-  try {
-    await api.updateSettings({ [key]: value });
-  } catch {
+let writes: Promise<unknown> = Promise.resolve();
+
+/** Penulisan diantrekan; tanpa ini dua klik cepat bisa tiba terbalik di server. */
+function persist(key: PrefKey, value: string) {
+  writes = writes
+    .then(() => api.updateSettings({ [key]: value }))
     // Gagal menyimpan tidak boleh merusak UI; pilihan tetap berlaku sesi ini.
-  }
+    .catch(() => {});
 }
 
 function choose(key: PrefKey, value: string) {
   touched.add(key);
   apply(key, value);
   emit();
-  void persist(key, value);
+  persist(key, value);
 }
 
 export const chooseTheme = (theme: Theme) => choose("ui_theme", theme);
@@ -128,5 +130,6 @@ export function resetPrefs(): void {
   values = {};
   touched = new Set();
   hydrated = false;
+  writes = Promise.resolve();
   emit();
 }

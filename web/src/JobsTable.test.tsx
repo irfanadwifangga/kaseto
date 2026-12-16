@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { api, type Job } from "./api";
+import { api, ApiError, type Job } from "./api";
 import { JobsTable } from "./JobsTable";
 import { t } from "./i18n";
 
@@ -95,4 +95,15 @@ it("ignores a previous filter response arriving after the current response", asy
     finish({ jobs: [{ ...job, title: "Stale response" }], total: 1, page: 1, page_size: 10 }),
   );
   expect(screen.queryByText("Stale response")).toBeNull();
+});
+
+it("hides the load error while disconnected", async () => {
+  vi.mocked(api.jobsPage).mockRejectedValue(new ApiError("INTERNAL", 500));
+  const { rerender } = render(<JobsTable presets={[]} connected={false} />);
+  await waitFor(() => expect(api.jobsPage).toHaveBeenCalled());
+  await act(async () => {});
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  rerender(<JobsTable presets={[]} />);
+  expect(await screen.findByRole("alert")).toBeTruthy();
 });

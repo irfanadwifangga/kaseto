@@ -395,6 +395,22 @@ describe("Capture", () => {
     expect(screen.getByRole("button", { name: t("capture.retry") })).toBeTruthy();
   });
 
+  it("hides its error while disconnected", async () => {
+    vi.mocked(api.metadata).mockRejectedValue(new ApiError("DOWNLOAD_FAILED", 502));
+    const onQueued = vi.fn();
+    const user = userEvent.setup();
+    const props = { ready: true, presets, defaultPreset: "mp3_standard", onQueued };
+    const { rerender } = render(<Capture {...props} />);
+    await user.type(screen.getByRole("textbox", { name: t("capture.urlLabel") }), LINK);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+
+    rerender(<Capture {...props} connected={false} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    rerender(<Capture {...props} connected />);
+    expect(screen.getByRole("alert")).toBeTruthy();
+  });
+
   it("rejects text that is not a link without calling the server", async () => {
     vi.mocked(api.metadata).mockClear();
     const { user, input } = setup();

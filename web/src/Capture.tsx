@@ -70,6 +70,8 @@ interface Props {
   defaultPreset: string;
   onQueued: (job: Job) => void;
   toolbarHost?: HTMLElement | null;
+  /** False saat server tidak terjangkau; banner di App sudah mewakili error server. */
+  connected?: boolean;
 }
 
 /**
@@ -77,7 +79,7 @@ interface Props {
  *
  * Tautan valid dianalisis otomatis; tombol Analisis juga mendukung input manual.
  */
-export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }: Props) {
+export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, connected = true }: Props) {
   const [url, setUrl] = useState("");
   const [playlistSource, setPlaylistSource] = useState<string | null>(null);
   const [presetId, setPresetId] = useState("");
@@ -503,7 +505,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
         </p>
       )}
 
-      {error && (
+      {error && connected && (
         <div className="alert capture-error" role="alert">
           <span>{error}</span>
           {errorCode === "TOOL_OUTDATED" ? (

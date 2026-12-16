@@ -45,6 +45,8 @@ export function App() {
   const [presets, setPresets] = useState<Preset[]>([]);
   const [defaultPreset, setDefaultPreset] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Hanya true saat server tidak terjangkau; sesi kedaluwarsa bukan offline.
+  const [offline, setOffline] = useState(false);
   const [quitting, setQuitting] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -124,13 +126,13 @@ export function App() {
         ? new Set([...nowActive, ...pendingIds(previous, f.jobs, nowActive)])
         : nowActive;
       setError(null);
+      setOffline(false);
     } catch (err) {
-      if (!controller.signal.aborted)
-        setError(
-          err instanceof ApiError && err.status === 401
-            ? t("app.sessionExpired")
-            : t("app.connectionLost"),
-        );
+      if (!controller.signal.aborted) {
+        const expired = err instanceof ApiError && err.status === 401;
+        setError(expired ? t("app.sessionExpired") : t("app.connectionLost"));
+        setOffline(!expired);
+      }
     } finally {
       if (refreshRequest.current === controller) refreshRequest.current = null;
     }
@@ -373,8 +375,9 @@ export function App() {
           presets={presets}
           defaultPreset={defaultPreset}
           onQueued={handleQueued}
+          connected={!offline}
         />
-        <JobsTable presets={presets} refreshKey={revision} />
+        <JobsTable presets={presets} refreshKey={revision} connected={!offline} />
       </main>
 
       {health && (
@@ -391,7 +394,7 @@ export function App() {
             <FolderIcon />
             {picking ? t("settings.picking") : t("app.change")}
           </button>
-          <span className="connection-status" role="status">
+          <span className={`connection-status${error ? " is-reconnecting" : ""}`} role="status">
             {error ? t("app.reconnecting") : t("app.connected")}
           </span>
           <span className="statusbar-queue mono">

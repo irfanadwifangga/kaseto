@@ -112,3 +112,36 @@ it("shows the setup card instead of the tools chip when a tool is missing", asyn
   expect(await screen.findByRole("heading", { name: t("setup.title") })).toBeTruthy();
   expect(screen.queryByRole("button", { name: t("app.toolsMissing") })).toBeNull();
 });
+
+it("shows a single amber reconnecting status when the server is unreachable", async () => {
+  const health: Health = {
+    app: "yt-to-mp3",
+    version: "test",
+    commit: "test",
+    status: "ok",
+    uptime_seconds: 1,
+    spa_built: true,
+    output_dir: "D:/offline",
+    tools: {},
+    queue: { active: 0, queued: 0, capacity: 2 },
+    app_update: { current: "test", update_available: false },
+  };
+  vi.mocked(api.health)
+    .mockReset()
+    .mockResolvedValueOnce(health)
+    .mockRejectedValue(new TypeError("fetch failed"));
+  vi.mocked(api.jobs).mockResolvedValue({ jobs: [] });
+  vi.mocked(api.presets).mockResolvedValue({ presets: [] });
+  vi.mocked(api.settings).mockResolvedValue({ settings: [] });
+  const { container } = render(<App />);
+  await screen.findByText("D:/offline");
+  await act(async () => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  const alerts = await screen.findAllByRole("alert");
+  expect(alerts).toHaveLength(1);
+  expect(alerts[0]!.textContent).toBe(t("app.connectionLost"));
+  expect(container.querySelector(".connection-status")!.classList.contains("is-reconnecting")).toBe(
+    true,
+  );
+});

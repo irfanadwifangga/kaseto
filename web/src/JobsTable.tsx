@@ -44,7 +44,16 @@ const PERMANENT = new Set([
   "INVALID_TRIM",
 ]);
 
-export function JobsTable({ presets, refreshKey = 0 }: { presets: Preset[]; refreshKey?: number }) {
+export function JobsTable({
+  presets,
+  refreshKey = 0,
+  connected = true,
+}: {
+  presets: Preset[];
+  refreshKey?: number;
+  /** False saat server tidak terjangkau; banner di App sudah mewakili error muat. */
+  connected?: boolean;
+}) {
   const [rows, setRows] = useState<Job[]>([]);
   const rowsRef = useRef<Job[]>([]);
   const [search, setSearch] = useState("");
@@ -193,7 +202,7 @@ export function JobsTable({ presets, refreshKey = 0 }: { presets: Preset[]; refr
           <option value="video">{t("capture.kindVideo")}</option>
         </Select>
       </div>
-      {error && (
+      {error && connected && (
         <p className="alert" role="alert">
           {error}{" "}
           <button type="button" className="link" onClick={changed}>

@@ -672,7 +672,10 @@
   .statusbar {
     padding: 12px;
   }
-  .statusbar .path {
+  .connection-status.is-reconnecting::before {
+  background: var(--amber);
+}
+.statusbar .path {
     flex-basis: calc(100% - 90px);
   }
   .connection-status {

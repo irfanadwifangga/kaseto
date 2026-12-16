@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type LocalPreviewStatus, type Metadata } from "./api";
 import { t } from "./i18n";
-import { formatDuration, messageFor } from "./messages";
+import { formatPosition, messageFor } from "./messages";
 import { PlayIcon } from "./icons";
 
 function delay(signal: AbortSignal) {
@@ -197,7 +197,7 @@ export function LocalPreview({
         </button>
         {ready && trimEnabled && endMS !== null && (
           <span className="hint">
-            {t("preview.range", { start: formatDuration(startMS), end: formatDuration(endMS) })}
+            {t("preview.range", { start: formatPosition(startMS), end: formatPosition(endMS) })}
           </span>
         )}
       </div>

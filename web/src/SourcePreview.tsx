@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Metadata } from "./api";
 import { t } from "./i18n";
 import { PlayIcon } from "./icons";
-import { formatDuration } from "./messages";
+import { formatPosition } from "./messages";
 import { LocalPreview } from "./LocalPreview";
 
 interface Player {
@@ -273,7 +273,7 @@ export function SourcePreview({
       {trimEnabled && !failed && endMS !== null && (
         <div className="trim-preview-bar">
           <span>
-            {t("preview.range", { start: formatDuration(startMS), end: formatDuration(endMS) })}
+            {t("preview.range", { start: formatPosition(startMS), end: formatPosition(endMS) })}
           </span>
           <button
             className="btn small"

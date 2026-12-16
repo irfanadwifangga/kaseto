@@ -87,6 +87,11 @@ export function formatDuration(ms: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+/** Posisi di dalam media; berbeda dari durasi, nol adalah nilai yang sah. */
+export function formatPosition(ms: number): string {
+  return ms > 0 ? formatDuration(ms) : "0:00";
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes <= 0) return "-";
   const mb = bytes / (1024 * 1024);

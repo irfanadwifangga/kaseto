@@ -437,12 +437,37 @@ describe("Capture", () => {
   });
 
   it("accepts a bare youtu.be link", async () => {
-    vi.mocked(api.metadata).mockResolvedValue(metadata());
+    vi.mocked(api.metadata).mockClear().mockResolvedValue(metadata());
     const { user, input } = setup();
 
     await user.type(input, "  youtu.be/fJ9rUzIMcZQ {Enter}");
 
     expect(screen.queryByText(t("capture.notALink"))).toBeNull();
+    expect(api.metadata).toHaveBeenCalledWith("https://youtu.be/fJ9rUzIMcZQ");
+  });
+
+  it("analyses a typed link without a scheme once and queues it with https", async () => {
+    vi.mocked(api.metadata).mockClear().mockResolvedValue(metadata());
+    vi.mocked(api.createJob).mockClear().mockResolvedValue(queuedJob);
+    const { user, input } = setup();
+
+    await user.type(input, "www.youtube.com/watch?v=fJ9rUzIMcZQ");
+    await titleField();
+    await user.click(screen.getByRole("button", { name: t("capture.convert") }));
+
+    expect(api.metadata).toHaveBeenCalledOnce();
+    expect(api.metadata).toHaveBeenCalledWith(LINK);
+    expect(api.createJob).toHaveBeenCalledWith(LINK, "mp3_standard", expect.anything());
+  });
+
+  it("analyses a pasted link without a scheme right away", async () => {
+    vi.mocked(api.metadata).mockClear().mockResolvedValue(metadata());
+    const { user, input } = setup();
+
+    await user.click(input);
+    await user.paste("youtu.be/fJ9rUzIMcZQ");
+
+    expect(api.metadata).toHaveBeenCalledWith("https://youtu.be/fJ9rUzIMcZQ");
   });
 
   it("shows the reading title while analysing", async () => {

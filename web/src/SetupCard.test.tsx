@@ -110,6 +110,27 @@ describe("SetupCard", () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
   });
 
+  it("names only what is still missing after a partial install", async () => {
+    vi.mocked(api.installTool).mockImplementation((name) =>
+      name === "ffmpeg"
+        ? Promise.reject(new ApiError("TOOL_INSTALL_FAILED", 500))
+        : Promise.resolve(payload),
+    );
+    const props = { onChanged: vi.fn(), onOpenSettings: vi.fn() };
+    const { rerender } = render(
+      <SetupCard tools={{ "yt-dlp": missing, ffmpeg: missing, ffprobe: missing }} {...props} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: t("setup.installAll") }));
+    await screen.findByText(t("error.TOOL_INSTALL_FAILED"));
+
+    rerender(<SetupCard tools={{ "yt-dlp": ok, ffmpeg: missing, ffprobe: missing }} {...props} />);
+
+    expect(
+      screen.getByRole("button", { name: t("setup.installOne", { name: "FFmpeg" }) }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("setup.installAll") })).toBeNull();
+  });
+
   it("does not render when all tools are available", () => {
     expect(
       missingInstallables({ "yt-dlp": ok, ffmpeg: ok, ffprobe: ok }),

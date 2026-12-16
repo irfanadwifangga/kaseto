@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { api, type Health } from "./api";
+import { api, ApiError, type Health } from "./api";
 import { App } from "./App";
 import { t } from "./i18n";
 
@@ -144,4 +144,40 @@ it("shows a single amber reconnecting status when the server is unreachable", as
   expect(container.querySelector(".connection-status")!.classList.contains("is-reconnecting")).toBe(
     true,
   );
+});
+
+it("does not claim to be reconnecting when the session expired or quitting failed", async () => {
+  const health: Health = {
+    app: "yt-to-mp3",
+    version: "test",
+    commit: "test",
+    status: "ok",
+    uptime_seconds: 1,
+    spa_built: true,
+    output_dir: "D:/expired",
+    tools: {},
+    queue: { active: 0, queued: 0, capacity: 2 },
+    app_update: { current: "test", update_available: false },
+  };
+  vi.mocked(api.health).mockReset().mockResolvedValue(health);
+  vi.mocked(api.jobs).mockResolvedValue({ jobs: [] });
+  vi.mocked(api.presets).mockResolvedValue({ presets: [] });
+  vi.mocked(api.settings).mockResolvedValue({ settings: [] });
+  vi.mocked(api.shutdown).mockReset().mockRejectedValue(new ApiError("INTERNAL", 500));
+  const { container } = render(<App />);
+  await screen.findByText("D:/expired");
+  const status = () => container.querySelector(".connection-status")!;
+
+  fireEvent.click(screen.getByRole("button", { name: t("app.quit") }));
+  await screen.findByRole("alert");
+  expect(status().classList.contains("is-reconnecting")).toBe(false);
+  expect(status().textContent).toBe(t("app.connected"));
+
+  vi.mocked(api.health).mockRejectedValue(new ApiError("UNAUTHORIZED", 401));
+  await act(async () => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  await screen.findByText(t("app.sessionExpired"));
+  expect(status().classList.contains("is-reconnecting")).toBe(false);
+  expect(status().textContent).toBe(t("app.connected"));
 });

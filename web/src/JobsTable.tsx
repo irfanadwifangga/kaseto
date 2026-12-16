@@ -59,6 +59,7 @@ export function JobsTable({
   const [rows, setRows] = useState<Job[]>([]);
   const rowsRef = useRef<Job[]>([]);
   const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
@@ -142,6 +143,8 @@ export function JobsTable({
     setStatus("");
     setKind("");
     setPage(1);
+    // Tombolnya hilang setelah ini; tanpa ini fokus jatuh ke body.
+    searchRef.current?.focus();
   }
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const firstPage = Math.max(1, Math.min(page - 2, pages - 4));
@@ -165,6 +168,7 @@ export function JobsTable({
             <SearchIcon />
           </button>
           <input
+            ref={searchRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("jobs.search")}
@@ -248,7 +252,8 @@ export function JobsTable({
             ))}
           </tbody>
         </table>
-        {rows.length === 0 && (
+        {/* Daftar kosong karena gagal dimuat bukan berarti belum ada unduhan. */}
+        {rows.length === 0 && (loading || !error) && (
           <p className="empty" role="status">
             {!loading && <BrandMark className="empty-mark" />}
             <span>

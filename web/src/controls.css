@@ -249,7 +249,7 @@ input:disabled {
 .language-switch .themed-select {
   min-width: 62px;
   height: 30px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 4px;
   background-color: var(--surface);
   color: var(--ink);

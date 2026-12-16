@@ -108,6 +108,19 @@ it("hides the load error while disconnected", async () => {
   expect(await screen.findByRole("alert")).toBeTruthy();
 });
 
+it("does not claim there are no downloads when the load failed", async () => {
+  vi.mocked(api.jobsPage).mockReset().mockRejectedValue(new ApiError("INTERNAL", 500));
+  const { rerender } = render(<JobsTable presets={[]} connected={false} />);
+  await waitFor(() => expect(api.jobsPage).toHaveBeenCalled());
+  await act(async () => {});
+  expect(screen.queryByText(t("queue.empty"))).toBeNull();
+  expect(screen.queryByText(t("jobs.loading"))).toBeNull();
+
+  rerender(<JobsTable presets={[]} />);
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(screen.queryByText(t("queue.empty"))).toBeNull();
+});
+
 function page(jobs: Job[]) {
   return async (params: { page: number; page_size: number }) => ({
     jobs,
@@ -139,6 +152,8 @@ it("clears search and filters from the no-match state", async () => {
   });
   fireEvent.click(await screen.findByRole("button", { name: t("jobs.clearFilters") }));
   expect(searchbox.value).toBe("");
+  // The button unmounts, so focus must not fall back to the body.
+  expect(document.activeElement).toBe(searchbox);
   await waitFor(() =>
     expect(api.jobsPage).toHaveBeenLastCalledWith(
       expect.objectContaining({ q: "", status: "", kind: "", page: 1 }),

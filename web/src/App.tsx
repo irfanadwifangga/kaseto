@@ -394,8 +394,8 @@ export function App() {
             <FolderIcon />
             {picking ? t("settings.picking") : t("app.change")}
           </button>
-          <span className={`connection-status${error ? " is-reconnecting" : ""}`} role="status">
-            {error ? t("app.reconnecting") : t("app.connected")}
+          <span className={`connection-status${offline ? " is-reconnecting" : ""}`} role="status">
+            {offline ? t("app.reconnecting") : t("app.connected")}
           </span>
           <span className="statusbar-queue mono">
             {t("app.queueSummary", {

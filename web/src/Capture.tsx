@@ -38,6 +38,15 @@ import {
 const YOUTUBE_URL =
   /^https?:\/\/(www\.|m\.|music\.)?(youtube\.com\/(watch\?\S*v=|shorts\/|live\/)|youtu\.be\/)[\w-]{11}/i;
 
+/**
+ * Tautan tanpa skema (youtu.be/abc) diberi https:// karena server menolak
+ * skema kosong.
+ */
+function withScheme(raw: string): string {
+  const text = raw.trim();
+  return !text || text.includes("://") ? text : `https://${text}`;
+}
+
 /** Jeda setelah berhenti mengetik sebelum analisis berjalan. */
 const TYPE_DELAY_MS = 600;
 
@@ -218,7 +227,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
   const hint = formatHint(activeFormat);
 
   async function analyze(target: string) {
-    const link = target.trim();
+    const link = withScheme(target);
     if (!link || ready !== true) return;
 
     analyzed.current = link;
@@ -259,7 +268,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
 
   // Analisis otomatis setelah pengguna berhenti mengetik tautan yang valid.
   useEffect(() => {
-    const link = url.trim();
+    const link = withScheme(url);
     // Tautan yang ditempel saat status tool belum diketahui ikut dianalisis
     // begitu ready berubah menjadi true, karena ready ada di dependensi.
     if (
@@ -281,7 +290,8 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
   /** Menempel tautan adalah niat yang jelas; analisis berjalan tanpa jeda. */
   function handlePaste(e: React.ClipboardEvent<HTMLInputElement>) {
     const text = e.clipboardData.getData("text").trim();
-    if ((!YOUTUBE_URL.test(text) && !playlistURL(text)) || ready !== true || busy === "queue")
+    const link = withScheme(text);
+    if ((!YOUTUBE_URL.test(link) && !playlistURL(link)) || ready !== true || busy === "queue")
       return;
     e.preventDefault();
     setUrl(text);
@@ -292,7 +302,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
   function handleChange(value: string) {
     setUrl(value);
     setLinkError(null);
-    if (value.trim() !== analyzed.current) {
+    if (withScheme(value) !== analyzed.current) {
       // Pratinjau milik tautan lama tidak boleh ikut terkirim.
       analyzed.current = "";
       setResult(null);
@@ -309,7 +319,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
     setError(null);
     try {
       const title = tagTitle.trim();
-      const job = await api.createJob(url, selected, {
+      const job = await api.createJob(withScheme(url), selected, {
         title,
         artist: tagArtist.trim(),
         ...(trimEnabled ? { trim_start_ms: startMS, trim_end_ms: endMS } : {}),
@@ -404,7 +414,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
         e.preventDefault();
         const text = url.trim();
         // Hanya teks yang jelas bukan tautan yang ditolak; tautan tanpa
-        // skema seperti youtu.be/abc tetap diteruskan ke server.
+        // skema seperti youtu.be/abc diberi https:// oleh analyze.
         if (text && (/\s/.test(text) || !(text.includes(".") || text.includes("://")))) {
           setLinkError(t("capture.notALink"));
           return;
@@ -453,12 +463,12 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
         disabled={busy !== null || ready === false}>
         {t("capture.analyze")}
       </button>
-      {YOUTUBE_URL.test(url) && playlistURL(url) && (
+      {YOUTUBE_URL.test(withScheme(url)) && playlistURL(withScheme(url)) && (
         <button
           type="button"
           className="btn capture-playlist"
           disabled={ready !== true || busy === "queue" || busy === "update"}
-          onClick={() => setPlaylistSource(playlistURL(url))}>
+          onClick={() => setPlaylistSource(playlistURL(withScheme(url)))}>
           {t("playlist.open")}
         </button>
       )}

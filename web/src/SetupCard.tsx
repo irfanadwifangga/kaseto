@@ -36,7 +36,8 @@ export function SetupCard({ tools, onChanged, onOpenSettings }: Props) {
   const [running, setRunning] = useState(false);
   const progress = useToolProgress(running);
 
-  const shown = items ?? missingInstallables(tools);
+  // Tombol utama mengikuti yang masih kurang sekarang, bukan daftar beku.
+  const missing = missingInstallables(tools);
 
   function setRow(name: ToolName, state: RowState) {
     setRows((prev) => ({ ...prev, [name]: state }));
@@ -77,8 +78,8 @@ export function SetupCard({ tools, onChanged, onOpenSettings }: Props) {
   }
 
   const mainLabel =
-    shown.length === 1
-      ? t("setup.installOne", { name: DISPLAY_NAME[shown[0]!] })
+    missing.length === 1
+      ? t("setup.installOne", { name: DISPLAY_NAME[missing[0]!] })
       : t("setup.installAll");
 
   return (
@@ -117,7 +118,7 @@ export function SetupCard({ tools, onChanged, onOpenSettings }: Props) {
       )}
 
       <div className="setup-actions">
-        {shown.length > 0 && (
+        {missing.length > 0 && (
           <button
             type="button"
             className="btn primary"

@@ -26,8 +26,9 @@
   --font-serif: "Newsreader Variable", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;
   --radius: 8px;
-  /* Tinggi status bar; dipakai untuk menaruh toast di atasnya. */
+  /* Tinggi status bar dan paginasi antrean; toast ditaruh di atas keduanya. */
   --statusbar-h: 42px;
+  --pagination-h: 40px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -268,7 +269,7 @@ select:focus-visible {
 }
 
 .dot.ok {
-  background: var(--signal);
+  background: var(--ok);
 }
 
 .dot.warn {
@@ -794,7 +795,7 @@ select:focus-visible {
 }
 
 .settings::backdrop {
-  background: rgb(11 14 20 / 0.45);
+  background: rgb(0 0 0 / 0.5);
 }
 
 .settings[open] {
@@ -1022,6 +1023,8 @@ select:focus-visible {
 
 .segmented input:focus-visible + span {
   outline: 2px solid var(--signal);
+  /* Tanpa jarak, cincin fokus menyatu dengan latar --signal. */
+  outline-offset: 2px;
 }
 
 .switch {
@@ -1223,7 +1226,7 @@ select:focus-visible {
 .toasts {
   position: fixed;
   right: clamp(0.75rem, 3vw, 1.5rem);
-  bottom: calc(var(--statusbar-h) + 12px);
+  bottom: calc(var(--statusbar-h) + var(--pagination-h) + 12px);
   z-index: 20;
   display: flex;
   flex-direction: column;

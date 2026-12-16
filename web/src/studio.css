@@ -417,7 +417,7 @@
   width: 100%;
   /* Lebar kolom tetap supaya tidak bergeser saat isi baris berubah. */
   table-layout: fixed;
-  min-width: 880px;
+  min-width: 960px;
   border-collapse: collapse;
   text-align: left;
   font-size: 12px;
@@ -425,15 +425,18 @@
 .queue-table th:nth-child(2) {
   width: 130px;
 }
-.queue-table th:nth-child(3),
-.queue-table th:nth-child(4) {
+.queue-table th:nth-child(3) {
   width: 96px;
+}
+/* "UKURAN HASIL" butuh ruang lebih dari kolom durasi. */
+.queue-table th:nth-child(4) {
+  width: 124px;
 }
 .queue-table th:nth-child(5) {
   width: 150px;
 }
 .queue-table th:nth-child(6) {
-  width: 200px;
+  width: 250px;
 }
 .queue-table th {
   font-family: var(--font-mono);
@@ -751,7 +754,8 @@
   top: 1px;
   left: 1px;
   right: 1px;
-  z-index: 1;
+  /* Di atas .source-poster (1); tombol putar (2) tetap menang karena datang belakangan. */
+  z-index: 2;
   padding: 8px 10px 22px;
   border-radius: 5px 5px 0 0;
   background: linear-gradient(rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.55) 55%, transparent);

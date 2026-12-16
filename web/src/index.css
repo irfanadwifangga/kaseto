@@ -382,24 +382,6 @@ select:focus-visible {
   gap: 2.25rem;
 }
 
-.setup {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--amber) 8%, var(--surface));
-}
-
-.setup > div {
-  flex: 1;
-}
-
-.setup-title {
-  font-weight: 650;
-}
-
 .statusbar {
   display: flex;
   align-items: center;
@@ -1143,11 +1125,6 @@ select:focus-visible {
   .item-actions {
     grid-column: 2;
     justify-content: flex-start;
-  }
-
-  .setup {
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .sheet {

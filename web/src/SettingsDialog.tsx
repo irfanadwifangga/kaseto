@@ -8,18 +8,18 @@ import {
   type Preset,
   type PresetKind,
   type Setting,
-  type ToolProgress,
 } from "./api";
 import { CloseIcon, FolderIcon, MusicIcon, VideoIcon } from "./icons";
 import { has, locale, setLocale, t, type Locale } from "./i18n";
 import {
-  formatBytes,
   formatHint,
   formatTime,
   messageFor,
   presetFullLabel,
   presetLabel,
 } from "./messages";
+import { ToolProgressBar } from "./ToolProgressBar";
+import { useToolProgress } from "./toolInstall";
 import { loadTheme, saveTheme, type Theme } from "./theme";
 
 export type SettingsSection =
@@ -535,9 +535,6 @@ function PathControl({ id, value, describedBy, onChange }: PathProps) {
 
 /* Panel non-setelan ---------------------------------------------------- */
 
-/** Jeda polling kemajuan selama tool dipasang atau diperbarui. */
-const PROGRESS_POLL_MS = 400;
-
 function ToolsPanel({ health, onChanged }: { health: Health | null; onChanged: () => void }) {
   // Kunci tindakan yang sedang berjalan: nama tool, atau "check". Beberapa
   // tool boleh dipasang bersamaan, misalnya yt-dlp selagi FFmpeg yang jauh
@@ -545,27 +542,10 @@ function ToolsPanel({ health, onChanged }: { health: Health | null; onChanged: (
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [checkedAt, setCheckedAt] = useState<string | undefined>();
-  const [progress, setProgress] = useState<Record<string, ToolProgress>>({});
 
   const installing = [...busy].some((k) => k !== "check");
 
-  // Pemasangan berjalan di dalam satu request panjang, jadi kemajuannya
-  // dibaca terpisah. Tanpa ini unduhan FFmpeg ratusan MB terlihat macet.
-  useEffect(() => {
-    if (!installing) return;
-    let alive = true;
-    const timer = setInterval(() => {
-      api
-        .tools()
-        .then((res) => alive && setProgress(res.progress ?? {}))
-        .catch(() => {});
-    }, PROGRESS_POLL_MS);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-      setProgress({});
-    };
-  }, [installing]);
+  const progress = useToolProgress(installing);
 
   useEffect(() => {
     api
@@ -648,39 +628,6 @@ function ToolsPanel({ health, onChanged }: { health: Health | null; onChanged: (
         </button>
       </div>
     </>
-  );
-}
-
-/** Kemajuan unduhan dan pemasangan satu tool. */
-function ToolProgressBar({ progress }: { progress: ToolProgress }) {
-  const sized = progress.phase === "downloading" && progress.total_bytes > 0;
-  // formatBytes menampilkan "-" untuk nol; di awal unduhan "0 KB" lebih jujur.
-  const done = formatBytes(Math.max(progress.done_bytes, 1));
-  const label =
-    progress.phase === "extracting"
-      ? t("tools.extracting")
-      : progress.done_bytes === 0
-        ? // Sebelum respons pertama tiba, misalnya selama redirect GitHub,
-          // "0 KB" terbaca seperti unduhan yang macet.
-          t("tools.connecting")
-        : sized
-          ? t("tools.downloading", { done, total: formatBytes(progress.total_bytes) })
-          : t("tools.downloadingUnknown", { done });
-
-  return (
-    <div className="tool-progress">
-      {/* Tanpa value, elemen progress tampil indeterminate. */}
-      <progress
-        max={sized ? progress.total_bytes : undefined}
-        value={sized ? progress.done_bytes : undefined}
-        aria-label={label}
-      />
-      <span className="hint mono">
-        {progress.steps > 1 &&
-          `${t("tools.step", { step: progress.step, steps: progress.steps })} · `}
-        {label}
-      </span>
-    </div>
   );
 }
 

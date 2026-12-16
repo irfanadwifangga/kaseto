@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, updateYtdlpAndRetry, type Health, type Job, type Preset } from "./api";
 import { Capture } from "./Capture";
+import { SetupCard } from "./SetupCard";
 import { BrandMark, GearIcon, TerminalIcon, FolderIcon, PowerIcon } from "./icons";
 import { t, locale, setLocale, type Locale } from "./i18n";
 import { JobsTable } from "./JobsTable";
@@ -272,7 +273,7 @@ export function App() {
   const toolsReady = tools.length > 0 && tools.every((tool) => tool.available);
   const toolsUpdate = tools.some((tool) => tool.update_available);
   // null selama health pertama belum datang: belum diketahui, bukan tidak ada.
-  const canAnalyze = health ? (health.tools["yt-dlp"]?.available ?? false) : null;
+  const canAnalyze = health ? toolsReady : null;
 
   return (
     <div className="app">
@@ -296,17 +297,15 @@ export function App() {
               {t("app.updateAvailable", { version: health.app_update.latest ?? "" })}
             </a>
           )}
-          {health && (
+          {/* Selama tool belum lengkap, SetupCard yang bicara; chip hanya muncul
+              setelah semuanya siap. */}
+          {health && toolsReady && (
             <button
               type="button"
-              className={`chip ${toolsReady && !toolsUpdate ? "ok" : "warn"}`}
+              className={`chip ${toolsUpdate ? "warn" : "ok"}`}
               onClick={() => setSettingsSection("tools")}>
-              <span className={toolsReady && !toolsUpdate ? "dot ok" : "dot warn"} />
-              {!toolsReady
-                ? t("app.toolsMissing")
-                : toolsUpdate
-                  ? t("app.toolsUpdate")
-                  : t("app.toolsReady")}
+              <span className={toolsUpdate ? "dot warn" : "dot ok"} />
+              {toolsUpdate ? t("app.toolsUpdate") : t("app.toolsReady")}
             </button>
           )}
           <button
@@ -361,18 +360,11 @@ export function App() {
         )}
 
         {health && !toolsReady && (
-          <div className="setup">
-            <div>
-              <p className="setup-title">{t("app.setupTitle")}</p>
-              <p className="hint">{t("app.setupHint")}</p>
-            </div>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => setSettingsSection("tools")}>
-              {t("app.setupAction")}
-            </button>
-          </div>
+          <SetupCard
+            tools={health.tools}
+            onChanged={() => void refresh()}
+            onOpenSettings={() => setSettingsSection("tools")}
+          />
         )}
 
         <Capture

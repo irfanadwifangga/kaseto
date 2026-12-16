@@ -6,7 +6,15 @@ import { t } from "./i18n";
 
 vi.mock("./api", async (original) => ({
   ...(await original<typeof import("./api")>()),
-  api: { health: vi.fn(), jobs: vi.fn(), presets: vi.fn(), settings: vi.fn(), shutdown: vi.fn() },
+  api: {
+    health: vi.fn(),
+    jobs: vi.fn(),
+    presets: vi.fn(),
+    settings: vi.fn(),
+    shutdown: vi.fn(),
+    tools: vi.fn(),
+    installTool: vi.fn(),
+  },
 }));
 vi.mock("./Capture", () => ({ Capture: () => null }));
 vi.mock("./JobsTable", () => ({ JobsTable: () => null }));
@@ -81,4 +89,26 @@ it("renders the inline brand mark, not the old icon image", async () => {
   await screen.findByText("D:/brand");
   expect(container.querySelector(".brand svg")).not.toBeNull();
   expect(container.querySelector(".brand img")).toBeNull();
+});
+
+it("shows the setup card instead of the tools chip when a tool is missing", async () => {
+  const health: Health = {
+    app: "yt-to-mp3",
+    version: "test",
+    commit: "test",
+    status: "ok",
+    uptime_seconds: 1,
+    spa_built: true,
+    output_dir: "D:/setup",
+    tools: { "yt-dlp": { available: false, version: "", update_available: false, updatable: false } },
+    queue: { active: 0, queued: 0, capacity: 2 },
+    app_update: { current: "test", update_available: false },
+  };
+  vi.mocked(api.health).mockReset().mockResolvedValue(health);
+  vi.mocked(api.jobs).mockResolvedValue({ jobs: [] });
+  vi.mocked(api.presets).mockResolvedValue({ presets: [] });
+  vi.mocked(api.settings).mockResolvedValue({ settings: [] });
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: t("setup.title") })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: t("app.toolsMissing") })).toBeNull();
 });

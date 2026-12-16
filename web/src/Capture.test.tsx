@@ -111,6 +111,15 @@ const kindButton = (name: string) => screen.getByRole("button", { name: new RegE
 const formatField = () => screen.getByLabelText<HTMLSelectElement>(t("capture.format"));
 
 describe("Capture", () => {
+  it("renders no card when tools are not ready", () => {
+    render(<Capture ready={false} presets={presets} defaultPreset="mp3_standard" onQueued={vi.fn()} />);
+    expect(screen.queryByText(t("capture.emptyTitle"))).toBeNull();
+    expect(screen.getByRole("textbox", { name: t("capture.urlLabel") })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
   it("menganalisis tautan lengkap yang diketik, sekali saja", async () => {
     vi.mocked(api.metadata).mockResolvedValue(metadata());
     const { user, input } = setup();

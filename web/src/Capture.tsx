@@ -373,15 +373,13 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
   }
 
   const status =
-    ready === false
-      ? t("capture.needTool")
-      : busy === "update"
-        ? t("tools.updating")
-        : busy === "analyze"
-          ? t("capture.busy")
-          : ready === null
-            ? t("capture.checkingTools")
-            : t("capture.pasteHint");
+    busy === "update"
+      ? t("tools.updating")
+      : busy === "analyze"
+        ? t("capture.busy")
+        : ready === null
+          ? t("capture.checkingTools")
+          : t("capture.pasteHint");
 
   const urlForm = (
     <form
@@ -406,7 +404,7 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
           onChange={(e) => handleChange(e.target.value)}
           onPaste={handlePaste}
           placeholder={t("capture.urlPlaceholder")}
-          aria-describedby="capture-hint"
+          aria-describedby={ready === false ? undefined : "capture-hint"}
           aria-busy={busy === "analyze"}
           disabled={ready === false}
         />
@@ -441,6 +439,10 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost }
       )}
     </form>
   );
+
+  // Tool belum lengkap: SetupCard di App menempati slot kartu ini. Yang tersisa
+  // hanya form URL yang dinonaktifkan di toolbar.
+  if (ready === false) return toolbarHost ? createPortal(urlForm, toolbarHost) : urlForm;
 
   return (
     <section

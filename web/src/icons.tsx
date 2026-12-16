@@ -31,6 +31,14 @@ export function CloseIcon() {
   );
 }
 
+export function CheckIcon() {
+  return (
+    <svg {...common}>
+      <path d="M5 12.5 10 17.5 19 7.5" />
+    </svg>
+  );
+}
+
 export function FolderIcon() {
   return (
     <svg {...common}>

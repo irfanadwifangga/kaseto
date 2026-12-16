@@ -89,6 +89,10 @@ it("renders the inline brand mark, not the old icon image", async () => {
   await screen.findByText("D:/brand");
   expect(container.querySelector(".brand svg")).not.toBeNull();
   expect(container.querySelector(".brand img")).toBeNull();
+  // Trapesium berujung bulat, sama dengan ikon raster dan favicon.
+  const trapezoid = container.querySelector(".brand svg mask path")!;
+  expect(trapezoid.getAttribute("stroke-linecap")).toBe("round");
+  expect(trapezoid.getAttribute("stroke-linejoin")).toBe("round");
 });
 
 it("shows the setup card instead of the tools chip when a tool is missing", async () => {
@@ -110,7 +114,7 @@ it("shows the setup card instead of the tools chip when a tool is missing", asyn
   vi.mocked(api.settings).mockResolvedValue({ settings: [] });
   render(<App />);
   expect(await screen.findByRole("heading", { name: t("setup.title") })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: t("app.toolsMissing") })).toBeNull();
+  expect(screen.queryByRole("button", { name: t("app.toolsReady") })).toBeNull();
 });
 
 it("shows a single amber reconnecting status when the server is unreachable", async () => {
@@ -179,5 +183,43 @@ it("does not claim to be reconnecting when the session expired or quitting faile
   });
   await screen.findByText(t("app.sessionExpired"));
   expect(status().classList.contains("is-reconnecting")).toBe(false);
-  expect(status().textContent).toBe(t("app.connected"));
+  expect(status().classList.contains("is-ended")).toBe(true);
+  expect(status().textContent).toBe(t("app.sessionEndedStatus"));
+});
+
+it("keeps the setup card with the installed rows for a moment, then dismisses it", async () => {
+  const tool = (available: boolean) => ({
+    available,
+    version: "",
+    update_available: false,
+    updatable: false,
+  });
+  const health = (ready: boolean): Health => ({
+    app: "yt-to-mp3",
+    version: "test",
+    commit: "test",
+    status: "ok",
+    uptime_seconds: 1,
+    spa_built: true,
+    output_dir: ready ? "D:/ready" : "D:/installing",
+    tools: { "yt-dlp": tool(ready), ffmpeg: tool(ready), ffprobe: tool(ready) },
+    queue: { active: 0, queued: 0, capacity: 2 },
+    app_update: { current: "test", update_available: false },
+  });
+  vi.mocked(api.health).mockReset().mockResolvedValue(health(false));
+  vi.mocked(api.jobs).mockResolvedValue({ jobs: [] });
+  vi.mocked(api.presets).mockResolvedValue({ presets: [] });
+  vi.mocked(api.settings).mockResolvedValue({ settings: [] });
+  vi.mocked(api.installTool).mockImplementation(async (name) => {
+    if (name === "ffmpeg") vi.mocked(api.health).mockResolvedValue(health(true));
+    return { tools: {}, progress: {} };
+  });
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: t("setup.installAll") }));
+  await screen.findByText("D:/ready");
+  expect(screen.getAllByText(t("setup.done"))).toHaveLength(2);
+  await waitFor(
+    () => expect(screen.queryByRole("heading", { name: t("setup.title") })).toBeNull(),
+    { timeout: 3000 },
+  );
 });

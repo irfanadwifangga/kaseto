@@ -436,6 +436,32 @@ describe("Capture", () => {
     expect(input.getAttribute("aria-invalid")).not.toBe("true");
   });
 
+  it("shows the not-a-link error above the hint, right under the input", async () => {
+    const { user, input } = setup();
+
+    await user.type(input, "lagu favorit gw{Enter}");
+
+    const error = screen.getByRole("alert");
+    for (const later of [
+      screen.getByRole("heading", { name: t("capture.emptyTitle") }),
+      screen.getByText(t("capture.pasteHint")),
+    ]) {
+      expect(error.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it("adds https to a scheme-less link whose query contains ://", async () => {
+    vi.mocked(api.metadata).mockClear().mockResolvedValue(metadata());
+    const { user, input } = setup();
+
+    await user.click(input);
+    await user.paste("youtu.be/fJ9rUzIMcZQ?ref=https://example.com");
+
+    expect(api.metadata).toHaveBeenCalledWith(
+      "https://youtu.be/fJ9rUzIMcZQ?ref=https://example.com",
+    );
+  });
+
   it("accepts a bare youtu.be link", async () => {
     vi.mocked(api.metadata).mockClear().mockResolvedValue(metadata());
     const { user, input } = setup();

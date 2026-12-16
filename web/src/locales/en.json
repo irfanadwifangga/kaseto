@@ -52,7 +52,6 @@
   "app.logsHint": "View application logs",
   "app.loadFailed": "Could not load status",
   "app.toolsReady": "Tools ready",
-  "app.toolsMissing": "Tools incomplete",
   "app.toolsUpdate": "Tool update available",
   "app.savedTo": "Saving to",
   "app.change": "Change",
@@ -95,6 +94,9 @@
   "capture.sourceMax": "source up to {height}p",
   "capture.aboveSource": "source only {height}p",
   "capture.slowEncode": "YouTube offers no H.264 above 1080p, so this {height}p video is re-encoded to play on any device. That takes much longer and keeps the CPU busy.",
+  "capture.readFailed": "Kaseto couldn't read this video. Check your connection and try again.",
+  "capture.notALink": "Paste a YouTube link (youtube.com or youtu.be).",
+  "capture.reading": "Reading video…",
 
   "queue.title": "In progress",
   "queue.empty": "No downloads yet. Converted files will appear here.",
@@ -306,6 +308,7 @@
 
   "app.reconnecting": "Reconnecting…",
   "app.connected": "Connected",
+  "app.sessionEndedStatus": "Session ended",
   "app.connectionLost": "Connection lost. Reconnecting automatically. If this persists, reopen the app.",
   "app.sessionExpired": "This app session has ended. Reopen the app to continue.",
   "storage.title": "Output folder",
@@ -348,8 +351,5 @@
   "jobs.next": "Next page",
   "jobs.view": "View",
   "jobs.viewList": "List view",
-  "jobs.viewGrid": "Grid view",
-  "capture.readFailed": "Kaseto couldn't read this video. Check your connection and try again.",
-  "capture.notALink": "Paste a YouTube link (youtube.com or youtu.be).",
-  "capture.reading": "Reading video…"
+  "jobs.viewGrid": "Grid view"
 }

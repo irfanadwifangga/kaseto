@@ -4,6 +4,7 @@ Set ini DIHASILKAN oleh `make icon` (scripts/icon). Jangan diedit manual;
 ubah geometrinya di scripts/icon/main.go lalu jalankan ulang.
 
 icon.svg                 sumber vektor (kaset R1 di tile bulat)
+favicon.svg              favicon browser (R3, tanpa trapesium) -> web/public/
 icon.ico                 Windows (16, 24, 32, 48, 64, 128, 256 px) -> packaging/windows/
 icon-192.png             web/public/icon-192.png
 icon-512.png             PWA / favicon besar

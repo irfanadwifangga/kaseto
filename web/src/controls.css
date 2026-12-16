@@ -246,14 +246,6 @@ input:disabled {
 .queue-search input {
   font-family: var(--font-ui);
 }
-.language-switch .themed-select {
-  min-width: 62px;
-  height: 30px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  background-color: var(--surface);
-  color: var(--ink);
-}
 .settings {
   width: min(940px, calc(100vw - 32px));
   height: min(740px, calc(100dvh - 32px));
@@ -607,7 +599,7 @@ input:disabled {
   pointer-events: none;
 }
 .source-player .preview-play {
-  z-index: 2;
+  z-index: 3;
 }
 .preview-editor:has(.player-host:not([hidden])) .source-caption {
   display: block;

@@ -110,24 +110,33 @@ func encodePNG(img image.Image) []byte {
 	return buf.Bytes()
 }
 
-// writeMaster menulis set master ke dir: icon.svg, icon.ico, PNG polos,
-// icon-512-maskable.png, dan icon-1024-fullbleed.png.
+// writeMaster menulis set master ke dir: icon.svg (R1), favicon.svg (R3),
+// icon.ico, PNG polos, icon-512-maskable.png, dan icon-1024-fullbleed.png.
 func writeMaster(dir string) error {
 	ico, err := buildICO(sizes)
 	if err != nil {
 		return err
 	}
-	files := map[string][]byte{
-		"icon.svg":                []byte(buildSVG()),
-		"icon.ico":                ico,
-		"icon-512-maskable.png":   encodePNG(render(512, variantMaskable)),
-		"icon-1024-fullbleed.png": encodePNG(render(1024, variantFullBleed)),
+	// Slice, bukan map, supaya urutan penulisan (dan log-nya) tetap.
+	files := []struct {
+		name string
+		data []byte
+	}{
+		{"icon.svg", []byte(buildSVG(false))},
+		// Browser menampilkan favicon di 16 px, jadi memakai R3.
+		{"favicon.svg", []byte(buildSVG(true))},
+		{"icon.ico", ico},
+		{"icon-512-maskable.png", encodePNG(render(512, variantMaskable))},
+		{"icon-1024-fullbleed.png", encodePNG(render(1024, variantFullBleed))},
 	}
 	for _, s := range pngSizes {
-		files[fmt.Sprintf("icon-%d.png", s)] = encodePNG(render(s, variantRounded))
+		files = append(files, struct {
+			name string
+			data []byte
+		}{fmt.Sprintf("icon-%d.png", s), encodePNG(render(s, variantRounded))})
 	}
-	for name, data := range files {
-		if err := write(filepath.Join(dir, name), data); err != nil {
+	for _, file := range files {
+		if err := write(filepath.Join(dir, file.name), file.data); err != nil {
 			return err
 		}
 	}
@@ -135,7 +144,8 @@ func writeMaster(dir string) error {
 }
 
 // distribute menyalin set master ke tempat pemakaiannya: ICO ke out (dan
-// icon.ico di sebelahnya), PNG dan favicon.ico ke pngDir, SVG ke svgOut.
+// icon.ico di sebelahnya), PNG dan favicon.ico ke pngDir, favicon SVG ke
+// svgOut.
 // pngDir dan svgOut boleh kosong.
 func distribute(master, icoOut, pngDir, svgOut string) error {
 	icoData, err := os.ReadFile(filepath.Join(master, "icon.ico"))
@@ -149,10 +159,6 @@ func distribute(master, icoOut, pngDir, svgOut string) error {
 		return err
 	}
 
-	svgData, err := os.ReadFile(filepath.Join(master, "icon.svg"))
-	if err != nil {
-		return err
-	}
 	if pngDir != "" {
 		entries, err := os.ReadDir(master)
 		if err != nil {
@@ -173,11 +179,12 @@ func distribute(master, icoOut, pngDir, svgOut string) error {
 		if err := write(filepath.Join(pngDir, "favicon.ico"), icoData); err != nil {
 			return err
 		}
-		if err := write(filepath.Join(pngDir, "icon.svg"), svgData); err != nil {
-			return err
-		}
 	}
 	if svgOut != "" {
+		svgData, err := os.ReadFile(filepath.Join(master, "favicon.svg"))
+		if err != nil {
+			return err
+		}
 		if err := write(svgOut, svgData); err != nil {
 			return err
 		}
@@ -297,12 +304,23 @@ func render(size int, v variant) *image.NRGBA {
 	return img
 }
 
-// buildSVG menulis tile bulat dengan logo R1 sebagai ikon vektor. Jendela dan
-// trapesium digambar dengan warna tile di atas badan, bukan lubang sungguhan,
-// karena latarnya memang tile.
-func buildSVG() string {
+// buildSVG menulis tile bulat dengan logo sebagai ikon vektor: R1, atau R3
+// bila compact. Jendela dan trapesium adalah lubang sungguhan lewat mask.
+func buildSVG(compact bool) string {
 	hex := func(c color.NRGBA) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }
-	box := boxRounded * 64
+	boxSide := boxRounded
+	body := `x="3" y="8" width="58" height="48" rx="9"`
+	window := `x="9" y="16" width="46" height="23" rx="5.5"`
+	k := "M17.5 20 V35 M19.4 27.5 L26.5 20 M19.4 27.5 L26.5 35"
+	oy := 27.5
+	if compact {
+		boxSide = boxSmall
+		body = `x="3" y="11" width="58" height="42" rx="9"`
+		window = `x="9" y="20.5" width="46" height="23" rx="5.5"`
+		k = "M17.5 24.5 V39.5 M19.4 32 L26.5 24.5 M19.4 32 L26.5 39.5"
+		oy = 32
+	}
+	box := boxSide * 64
 	origin := (64 - box) / 2
 	scale := box / 64
 
@@ -311,11 +329,16 @@ func buildSVG() string {
 	s.WriteString("  <!-- Dibuat scripts/icon; ubah geometrinya di sana, bukan di berkas ini. -->\n")
 	fmt.Fprintf(&s, `  <rect width="64" height="64" rx="%.1f" fill="%s"/>`+"\n", 64*cornerRadius, hex(tile))
 	fmt.Fprintf(&s, `  <g transform="translate(%.2f %.2f) scale(%.2f)">`+"\n", origin, origin, scale)
-	fmt.Fprintf(&s, `    <rect x="3" y="8" width="58" height="48" rx="9" fill="%s"/>`+"\n", hex(mark))
-	fmt.Fprintf(&s, `    <rect x="9" y="16" width="46" height="23" rx="5.5" fill="%s"/>`+"\n", hex(tile))
-	fmt.Fprintf(&s, `    <path d="M18.5 56 L22.5 46 H41.5 L45.5 56" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+"\n", hex(tile))
-	fmt.Fprintf(&s, `    <path d="M17.5 20 V35 M19.4 27.5 L26.5 20 M19.4 27.5 L26.5 35" fill="none" stroke="%s" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`+"\n", hex(mark))
-	fmt.Fprintf(&s, `    <circle cx="42.5" cy="27.5" r="6.4" fill="%s"/>`+"\n", hex(mark))
+	s.WriteString(`    <mask id="holes" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">` + "\n")
+	s.WriteString(`      <rect width="64" height="64" fill="#fff"/>` + "\n")
+	fmt.Fprintf(&s, `      <rect %s fill="#000"/>`+"\n", window)
+	if !compact {
+		s.WriteString(`      <path d="M18.5 56 L22.5 46 H41.5 L45.5 56" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` + "\n")
+	}
+	s.WriteString("    </mask>\n")
+	fmt.Fprintf(&s, `    <rect %s fill="%s" mask="url(#holes)"/>`+"\n", body, hex(mark))
+	fmt.Fprintf(&s, `    <path d="%s" fill="none" stroke="%s" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`+"\n", k, hex(mark))
+	fmt.Fprintf(&s, `    <circle cx="42.5" cy="%g" r="6.4" fill="%s"/>`+"\n", oy, hex(mark))
 	s.WriteString("  </g>\n</svg>\n")
 	return s.String()
 }

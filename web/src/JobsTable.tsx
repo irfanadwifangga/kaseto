@@ -159,7 +159,8 @@ export function JobsTable({
       window.removeEventListener("online", resume);
     };
   }, [page, pageSize, query, status, kind, refreshKey, revision]);
-  const filtered = Boolean(search || query || status || kind);
+  // Mengikuti query yang benar-benar dikirim, bukan teks yang masih diketik.
+  const filtered = Boolean(query || status || kind);
   function clearFilters() {
     setSearch("");
     setQuery("");
@@ -306,6 +307,7 @@ export function JobsTable({
                 job={job}
                 preset={presets.find((p) => p.id === job.preset_id)}
                 onChanged={changed}
+                connected={connected}
               />
             ))}
           </tbody>
@@ -317,7 +319,7 @@ export function JobsTable({
             <span>
               {loading
                 ? t("jobs.loading")
-                : query || status || kind
+                : filtered
                   ? t("jobs.noMatch")
                   : t("queue.empty")}
             </span>
@@ -390,11 +392,13 @@ function JobRow({
   preset,
   onChanged,
   grid,
+  connected,
 }: {
   job: Job;
   preset?: Preset;
   onChanged: () => void;
   grid: boolean;
+  connected: boolean;
 }) {
   const stream = useJobStream(job.id, !isTerminal(job.status));
   const status = isTerminal(job.status) ? job.status : (stream.status ?? job.status);
@@ -437,7 +441,7 @@ function JobRow({
           <div>
             <strong title={title}>{title}</strong>
             {job.file_name && <span className="hint">{job.file_name}</span>}
-            {error && (
+            {error && connected && (
               <span className="item-error" role="alert">
                 {error}
               </span>

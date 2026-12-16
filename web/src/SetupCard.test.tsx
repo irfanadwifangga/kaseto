@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, type ToolStatus, type ToolsPayload } from "./api";
@@ -33,6 +33,7 @@ describe("SetupCard", () => {
         tools={{ "yt-dlp": ok, ffmpeg: missing, ffprobe: missing }}
         onChanged={vi.fn()}
         onOpenSettings={vi.fn()}
+        onDone={vi.fn()}
       />,
     );
     expect(
@@ -50,6 +51,7 @@ describe("SetupCard", () => {
         tools={{ "yt-dlp": ok, ffmpeg: ok, ffprobe: missing }}
         onChanged={vi.fn()}
         onOpenSettings={vi.fn()}
+        onDone={vi.fn()}
       />,
     );
     await userEvent.click(
@@ -70,6 +72,7 @@ describe("SetupCard", () => {
         tools={{ "yt-dlp": missing, ffmpeg: missing, ffprobe: missing }}
         onChanged={vi.fn()}
         onOpenSettings={vi.fn()}
+        onDone={vi.fn()}
       />,
     );
     await userEvent.click(
@@ -95,6 +98,7 @@ describe("SetupCard", () => {
         tools={{ "yt-dlp": missing, ffmpeg: missing, ffprobe: missing }}
         onChanged={onChanged}
         onOpenSettings={vi.fn()}
+        onDone={vi.fn()}
       />,
     );
     await userEvent.click(
@@ -116,7 +120,7 @@ describe("SetupCard", () => {
         ? Promise.reject(new ApiError("TOOL_INSTALL_FAILED", 500))
         : Promise.resolve(payload),
     );
-    const props = { onChanged: vi.fn(), onOpenSettings: vi.fn() };
+    const props = { onChanged: vi.fn(), onOpenSettings: vi.fn(), onDone: vi.fn() };
     const { rerender } = render(
       <SetupCard tools={{ "yt-dlp": missing, ffmpeg: missing, ffprobe: missing }} {...props} />,
     );
@@ -129,6 +133,36 @@ describe("SetupCard", () => {
       screen.getByRole("button", { name: t("setup.installOne", { name: "FFmpeg" }) }),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: t("setup.installAll") })).toBeNull();
+  });
+
+  it("reports done 1.5 s after the last install, and not after unmount", async () => {
+    vi.mocked(api.installTool).mockResolvedValue(payload);
+    const onDone = vi.fn();
+    const props = { onChanged: vi.fn(), onOpenSettings: vi.fn(), onDone };
+    const none = { "yt-dlp": missing, ffmpeg: missing, ffprobe: missing };
+    const all = { "yt-dlp": ok, ffmpeg: ok, ffprobe: ok };
+    const first = render(<SetupCard tools={none} {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: t("setup.installAll") }));
+    await waitFor(() => expect(screen.getAllByText(t("setup.done"))).toHaveLength(2));
+
+    vi.useFakeTimers();
+    try {
+      first.rerender(<SetupCard tools={all} {...props} />);
+      act(() => vi.advanceTimersByTime(1499));
+      expect(onDone).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+      expect(onDone).toHaveBeenCalledTimes(1);
+      first.unmount();
+
+      onDone.mockClear();
+      const second = render(<SetupCard tools={all} {...props} />);
+      second.unmount();
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(5000));
+      expect(onDone).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("does not render when all tools are available", () => {

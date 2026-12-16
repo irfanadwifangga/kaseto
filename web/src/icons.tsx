@@ -185,7 +185,14 @@ export function BrandMark({ className }: { className?: string }) {
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
           <rect width="64" height="64" fill="#fff" />
           <rect x="9" y="16" width="46" height="23" rx="5.5" fill="#000" />
-          <path d="M18.5 56 L22.5 46 H41.5 L45.5 56" fill="none" stroke="#000" strokeWidth="3" />
+          <path
+            d="M18.5 56 L22.5 46 H41.5 L45.5 56"
+            fill="none"
+            stroke="#000"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </mask>
       </defs>
       <rect x="3" y="8" width="58" height="48" rx="9" fill="currentColor" mask={`url(#${maskId})`} />

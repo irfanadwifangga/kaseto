@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type ToolStatus } from "./api";
 import { t } from "./i18n";
 import { BrandMark, CheckIcon } from "./icons";
@@ -7,6 +7,9 @@ import { ToolProgressBar } from "./ToolProgressBar";
 import { missingInstallables, useToolProgress } from "./toolInstall";
 
 type ToolName = "yt-dlp" | "ffmpeg";
+
+/** Cukup lama untuk membaca status "Terpasang" sebelum kartu ditutup. */
+const DONE_LINGER_MS = 1500;
 
 type RowState =
   | { status: "waiting" }
@@ -21,14 +24,16 @@ interface Props {
   /** Dipanggil setelah satu tool berhasil dipasang, supaya health dimuat ulang. */
   onChanged: () => void;
   onOpenSettings: () => void;
+  /** Dipanggil saat kartu sudah boleh ditutup; harus stabil antar render. */
+  onDone: () => void;
 }
 
 /**
  * Kartu pemasangan tool di layar pertama. Menempati slot kartu Capture selama
- * yt-dlp atau FFmpeg belum tersedia; App berhenti merender kartu ini begitu
- * health melaporkan semuanya siap.
+ * yt-dlp atau FFmpeg belum tersedia; App berhenti merender kartu ini setelah
+ * onDone dipanggil.
  */
-export function SetupCard({ tools, onChanged, onOpenSettings }: Props) {
+export function SetupCard({ tools, onChanged, onOpenSettings, onDone }: Props) {
   // Daftar tool dibekukan saat tombol ditekan, supaya baris yang sudah selesai
   // tidak hilang ketika health berubah di tengah pemasangan.
   const [items, setItems] = useState<ToolName[] | null>(null);
@@ -38,6 +43,16 @@ export function SetupCard({ tools, onChanged, onOpenSettings }: Props) {
 
   // Tombol utama mengikuti yang masih kurang sekarang, bukan daftar beku.
   const missing = missingInstallables(tools);
+
+  const complete = missing.length === 0 && !running;
+  // Tanpa baris pemasangan (tool dipasang dari tempat lain) tidak ada yang
+  // perlu dibaca, jadi kartu langsung ditutup.
+  const linger = items ? DONE_LINGER_MS : 0;
+  useEffect(() => {
+    if (!complete) return;
+    const timer = setTimeout(onDone, linger);
+    return () => clearTimeout(timer);
+  }, [complete, linger, onDone]);
 
   function setRow(name: ToolName, state: RowState) {
     setRows((prev) => ({ ...prev, [name]: state }));

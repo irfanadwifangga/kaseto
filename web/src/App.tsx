@@ -47,6 +47,10 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   // Hanya true saat server tidak terjangkau; sesi kedaluwarsa bukan offline.
   const [offline, setOffline] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
+  // Kartu setup tetap terpasang sebentar setelah semua tool siap.
+  const [setupOpen, setSetupOpen] = useState(false);
+  const closeSetup = useCallback(() => setSetupOpen(false), []);
   const [quitting, setQuitting] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -127,11 +131,13 @@ export function App() {
         : nowActive;
       setError(null);
       setOffline(false);
+      setSessionEnded(false);
     } catch (err) {
       if (!controller.signal.aborted) {
         const expired = err instanceof ApiError && err.status === 401;
         setError(expired ? t("app.sessionExpired") : t("app.connectionLost"));
         setOffline(!expired);
+        setSessionEnded(expired);
       }
     } finally {
       if (refreshRequest.current === controller) refreshRequest.current = null;
@@ -275,7 +281,10 @@ export function App() {
   const toolsReady = tools.length > 0 && tools.every((tool) => tool.available);
   const toolsUpdate = tools.some((tool) => tool.update_available);
   // null selama health pertama belum datang: belum diketahui, bukan tidak ada.
-  const canAnalyze = health ? toolsReady : null;
+  if (health && !toolsReady && !setupOpen) setSetupOpen(true);
+  const showSetup = health !== null && (!toolsReady || setupOpen);
+  // Selama SetupCard masih tampil, ia menempati slot kartu Capture.
+  const canAnalyze = health ? toolsReady && !showSetup : null;
 
   return (
     <div className="app">
@@ -361,9 +370,10 @@ export function App() {
           </p>
         )}
 
-        {health && !toolsReady && (
+        {showSetup && (
           <SetupCard
             tools={health.tools}
+            onDone={closeSetup}
             onChanged={() => void refresh()}
             onOpenSettings={() => setSettingsSection("tools")}
           />
@@ -394,8 +404,16 @@ export function App() {
             <FolderIcon />
             {picking ? t("settings.picking") : t("app.change")}
           </button>
-          <span className={`connection-status${offline ? " is-reconnecting" : ""}`} role="status">
-            {offline ? t("app.reconnecting") : t("app.connected")}
+          <span
+            className={`connection-status${
+              offline ? " is-reconnecting" : sessionEnded ? " is-ended" : ""
+            }`}
+            role="status">
+            {offline
+              ? t("app.reconnecting")
+              : sessionEnded
+                ? t("app.sessionEndedStatus")
+                : t("app.connected")}
           </span>
           <span className="statusbar-queue mono">
             {t("app.queueSummary", {

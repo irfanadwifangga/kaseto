@@ -1450,7 +1450,8 @@ a.chip {
 }
 
 .logs-line.log-warn .logs-line-text {
-  color: var(--amber);
+  /* --amber murni di atas --sunken tema terang hanya sekitar 3.9:1. */
+  color: color-mix(in srgb, var(--amber) 75%, var(--ink));
 }
 
 .logs-line.log-info .logs-line-text {

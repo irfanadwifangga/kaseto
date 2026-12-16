@@ -52,7 +52,6 @@
   "app.logsHint": "Lihat log aplikasi",
   "app.loadFailed": "Gagal memuat status",
   "app.toolsReady": "Tool siap",
-  "app.toolsMissing": "Tool belum lengkap",
   "app.toolsUpdate": "Pembaruan tool tersedia",
   "app.savedTo": "Disimpan ke",
   "app.change": "Ganti",
@@ -95,6 +94,9 @@
   "capture.sourceMax": "sumber hingga {height}p",
   "capture.aboveSource": "sumber hanya {height}p",
   "capture.slowEncode": "YouTube tidak menyediakan H.264 di atas 1080p, jadi video {height}p ini di-encode ulang supaya bisa diputar di perangkat apa pun. Prosesnya jauh lebih lama dan membebani CPU.",
+  "capture.readFailed": "Kaseto tidak bisa membaca video ini. Periksa koneksi lalu coba lagi.",
+  "capture.notALink": "Tempel link YouTube (youtube.com atau youtu.be).",
+  "capture.reading": "Membaca video…",
 
   "queue.title": "Sedang diproses",
   "queue.empty": "Belum ada unduhan. Hasil konversi akan muncul di sini.",
@@ -306,6 +308,7 @@
 
   "app.reconnecting": "Menyambungkan kembali…",
   "app.connected": "Terhubung",
+  "app.sessionEndedStatus": "Sesi berakhir",
   "app.connectionLost": "Koneksi aplikasi terputus. Mencoba tersambung kembali. Jika terus gagal, buka ulang aplikasi.",
   "app.sessionExpired": "Sesi aplikasi telah berakhir. Buka ulang aplikasi untuk melanjutkan.",
   "storage.title": "Lokasi penyimpanan",
@@ -348,8 +351,5 @@
   "jobs.next": "Halaman berikutnya",
   "jobs.view": "Tampilan",
   "jobs.viewList": "Tampilan daftar",
-  "jobs.viewGrid": "Tampilan grid",
-  "capture.readFailed": "Kaseto tidak bisa membaca video ini. Periksa koneksi lalu coba lagi.",
-  "capture.notALink": "Tempel link YouTube (youtube.com atau youtu.be).",
-  "capture.reading": "Membaca video…"
+  "jobs.viewGrid": "Tampilan grid"
 }

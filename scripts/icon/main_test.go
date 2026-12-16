@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/xml"
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -66,6 +68,81 @@ func TestGlyphR3TanpaTrapesium(t *testing.T) {
 	}
 }
 
+func TestGlyphR3Jendela(t *testing.T) {
+	if glyphAt(32, 32, true) {
+		t.Error("jendela R3 di antara K dan o harus berlubang")
+	}
+	if !glyphAt(6, 32, true) {
+		t.Error("badan R3 di kiri jendela harus padat")
+	}
+}
+
+// Badan R1 lebih tinggi daripada R3, jadi tepi atasnya membedakan keduanya.
+func TestBatasUkuranKecil(t *testing.T) {
+	if logoBox(24, variantRounded) != boxSmall || logoBox(25, variantRounded) != boxRounded {
+		t.Error("kotak logo harus berganti di antara 24 dan 25 px")
+	}
+	if got := render(24, variantRounded).NRGBAAt(12, 4); got != tile {
+		t.Errorf("24 px harus memakai R3, piksel atas = %v", got)
+	}
+	if got := render(25, variantRounded).NRGBAAt(12, 5); got == tile {
+		t.Error("25 px harus memakai R1")
+	}
+}
+
+func TestBuildSVG(t *testing.T) {
+	const trapezoidPath = "M18.5 56 L22.5 46"
+	full, compact := buildSVG(false), buildSVG(true)
+	for name, svg := range map[string]string{"R1": full, "R3": compact} {
+		if err := xml.Unmarshal([]byte(svg), new(struct{})); err != nil {
+			t.Fatalf("%s bukan XML: %v", name, err)
+		}
+		if !strings.Contains(svg, `mask="url(#`) {
+			t.Errorf("%s: jendela harus berupa lubang lewat mask", name)
+		}
+		// Warna tile hanya untuk latar; lubang tidak dicat.
+		if n := strings.Count(svg, "#2e4a6b"); n != 1 {
+			t.Errorf("%s: warna tile dipakai %d kali, mau 1", name, n)
+		}
+	}
+	if !strings.Contains(full, trapezoidPath) {
+		t.Error("R1 harus punya trapesium")
+	}
+	if strings.Contains(compact, trapezoidPath) {
+		t.Error("R3 tidak boleh punya trapesium")
+	}
+}
+
+func TestDistribute(t *testing.T) {
+	root := t.TempDir()
+	master := filepath.Join(root, "master")
+	if err := writeMaster(master); err != nil {
+		t.Fatal(err)
+	}
+	ico := filepath.Join(root, "windows", "app.ico")
+	public := filepath.Join(root, "public")
+	if err := distribute(master, ico, public, filepath.Join(public, "favicon.svg")); err != nil {
+		t.Fatal(err)
+	}
+
+	same := func(got, want string) {
+		t.Helper()
+		g, errGot := os.ReadFile(got)
+		w, errWant := os.ReadFile(filepath.Join(master, want))
+		if errGot != nil || errWant != nil || !bytes.Equal(g, w) {
+			t.Errorf("%s harus sama dengan master %s (%v, %v)", got, want, errGot, errWant)
+		}
+	}
+	same(ico, "icon.ico")
+	same(filepath.Join(filepath.Dir(ico), "icon.ico"), "icon.ico")
+	same(filepath.Join(public, "favicon.ico"), "icon.ico")
+	same(filepath.Join(public, "favicon.svg"), "favicon.svg")
+	same(filepath.Join(public, "icon-192.png"), "icon-192.png")
+	if _, err := os.Stat(filepath.Join(public, "icon.svg")); !os.IsNotExist(err) {
+		t.Errorf("icon.svg tidak boleh disalin ke web/public: %v", err)
+	}
+}
+
 func TestRenderVarian(t *testing.T) {
 	if img := render(64, variantRounded); img.NRGBAAt(0, 0).A != 0 {
 		t.Error("sudut tile bulat harus transparan")
@@ -83,7 +160,7 @@ func TestWriteMasterMenulisSetLengkap(t *testing.T) {
 	if err := writeMaster(dir); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"icon.svg", "icon.ico", "icon-16.png", "icon-180.png",
+	for _, name := range []string{"icon.svg", "favicon.svg", "icon.ico", "icon-16.png", "icon-180.png",
 		"icon-512-maskable.png", "icon-1024-fullbleed.png"} {
 		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
 			t.Errorf("%s: %v", name, err)

@@ -146,6 +146,12 @@ it("clears search and filters from the no-match state", async () => {
   const searchbox = screen.getByRole("searchbox", { name: t("jobs.search") }) as HTMLInputElement;
   // Search text alone is enough to offer the button.
   fireEvent.change(searchbox, { target: { value: "nothing" } });
+  await waitFor(() =>
+    expect(api.jobsPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ q: "nothing" }),
+      expect.any(AbortSignal),
+    ),
+  );
   expect(await screen.findByRole("button", { name: t("jobs.clearFilters") })).toBeTruthy();
   fireEvent.change(screen.getByRole("combobox", { name: t("jobs.status") }), {
     target: { value: "failed" },
@@ -164,6 +170,32 @@ it("clears search and filters from the no-match state", async () => {
     ),
   );
   expect(await screen.findByText(t("queue.empty"))).toBeTruthy();
+});
+
+it("does not offer to clear a whitespace-only search", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(page([]));
+  render(<JobsTable presets={[]} />);
+  await screen.findByText(t("queue.empty"));
+  fireEvent.change(screen.getByRole("searchbox", { name: t("jobs.search") }), {
+    target: { value: "   " },
+  });
+  expect(screen.getByText(t("queue.empty"))).toBeTruthy();
+  expect(screen.queryByRole("button", { name: t("jobs.clearFilters") })).toBeNull();
+});
+
+it("adds no row alert while disconnected", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  vi.mocked(api.deleteJob).mockRejectedValue(new ApiError("INTERNAL", 500));
+  const { rerender } = render(<JobsTable presets={[]} connected={false} />);
+  await screen.findByText("Recording");
+  fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: t("history.removeOnly") }));
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  rerender(<JobsTable presets={[]} />);
+  expect(screen.getByRole("alert")).toBeTruthy();
 });
 
 it("shows the percent next to a running job's progress", async () => {

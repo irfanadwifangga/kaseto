@@ -44,7 +44,7 @@ const YOUTUBE_URL =
  */
 function withScheme(raw: string): string {
   const text = raw.trim();
-  return !text || text.includes("://") ? text : `https://${text}`;
+  return !text || /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
 }
 
 /** Jeda setelah berhenti mengetik sebelum analisis berjalan. */
@@ -490,6 +490,11 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
       {/* Enter tetap memicu analisis lewat submit implisit form satu input,
           termasuk untuk tautan yang tidak dikenali pola otomatis. */}
       {toolbarHost ? createPortal(urlForm, toolbarHost) : urlForm}
+      {linkError && (
+        <p id="capture-link-error" className="alert small" role="alert">
+          {linkError}
+        </p>
+      )}
       {playlistSource && (
         <PlaylistDialog
           url={playlistSource}
@@ -508,12 +513,6 @@ export function Capture({ ready, presets, defaultPreset, onQueued, toolbarHost, 
       <p id="capture-hint" className="hint" role="status">
         {status}
       </p>
-
-      {linkError && (
-        <p id="capture-link-error" className="alert small" role="alert">
-          {linkError}
-        </p>
-      )}
 
       {error && connected && (
         <div className="alert capture-error" role="alert">

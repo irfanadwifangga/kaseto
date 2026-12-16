@@ -151,6 +151,22 @@ export function ChevronRightIcon() {
   );
 }
 
+export function ListIcon() {
+  return (
+    <svg {...common}>
+      <path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" />
+    </svg>
+  );
+}
+
+export function GridIcon() {
+  return (
+    <svg {...common}>
+      <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+    </svg>
+  );
+}
+
 export function PowerIcon() {
   return (
     <svg {...common}>

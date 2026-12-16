@@ -1,5 +1,5 @@
 import { Select } from "./Select";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, downloadFile, isTerminal, updateYtdlpAndRetry, type Job, type Preset } from "./api";
 import { Cover } from "./Cover";
 import {
@@ -10,6 +10,8 @@ import {
   CloseIcon,
   DownloadIcon,
   FolderIcon,
+  GridIcon,
+  ListIcon,
   RetryIcon,
   SearchIcon,
   TrashIcon,
@@ -46,6 +48,26 @@ const PERMANENT = new Set([
   "INVALID_TRIM",
 ]);
 
+type View = "list" | "grid";
+const VIEW_KEY = "yt2mp3.view";
+
+function loadView(): View {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
+  } catch {
+    // Penyimpanan bisa diblokir browser; jatuh ke tampilan daftar.
+    return "list";
+  }
+}
+
+function saveView(view: View) {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Tanpa penyimpanan, pilihan hanya berlaku sampai halaman ditutup.
+  }
+}
+
 export function JobsTable({
   presets,
   refreshKey = 0,
@@ -63,6 +85,7 @@ export function JobsTable({
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
+  const [view, setView] = useState(loadView);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [total, setTotal] = useState(0);
@@ -146,6 +169,11 @@ export function JobsTable({
     // Tombolnya hilang setelah ini; tanpa ini fokus jatuh ke body.
     searchRef.current?.focus();
   }
+  function chooseView(next: View) {
+    setView(next);
+    saveView(next);
+  }
+  const grid = view === "grid";
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const firstPage = Math.max(1, Math.min(page - 2, pages - 4));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => firstPage + i);
@@ -215,6 +243,25 @@ export function JobsTable({
           <option value="audio">{t("capture.kindAudio")}</option>
           <option value="video">{t("capture.kindVideo")}</option>
         </Select>
+        <div className="view-toggle" role="group" aria-label={t("jobs.view")}>
+          {(
+            [
+              ["list", "jobs.viewList", ListIcon],
+              ["grid", "jobs.viewGrid", GridIcon],
+            ] as const
+          ).map(([value, label, Icon]) => (
+            <button
+              type="button"
+              key={value}
+              className="toolbar-icon"
+              aria-label={t(label)}
+              data-tooltip={t(label)}
+              aria-pressed={view === value}
+              onClick={() => chooseView(value)}>
+              <Icon />
+            </button>
+          ))}
+        </div>
       </div>
       {error && connected && (
         <p className="alert" role="alert">
@@ -229,22 +276,33 @@ export function JobsTable({
           {t("jobs.updated")}
         </button>
       )}
-      <div className="queue-table-scroll" aria-busy={loading}>
-        <table className="queue-table">
-          <thead>
-            <tr>
-              <th>{t("capture.tagTitle")}</th>
-              <th>{t("capture.format")}</th>
-              <th>{t("jobs.duration")}</th>
-              <th>{t("jobs.size")}</th>
-              <th>{t("jobs.status")}</th>
-              <th>{t("jobs.actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
+      {/* --page-size dipakai CSS untuk membagi tinggi area menjadi tinggi baris. */}
+      <div
+        className="queue-table-scroll"
+        aria-busy={loading}
+        style={{ "--page-size": pageSize } as CSSProperties}>
+        {/* Grid memakai elemen yang sama dengan daftar supaya baris tidak dipasang
+            ulang (stream dan konfirmasi hapus bertahan); hanya CSS dan role beda. */}
+        <table
+          className={`queue-table ${grid ? "is-grid" : "is-list"}`}
+          role={grid ? "presentation" : undefined}>
+          {!grid && (
+            <thead>
+              <tr>
+                <th>{t("capture.tagTitle")}</th>
+                <th>{t("capture.format")}</th>
+                <th>{t("jobs.duration")}</th>
+                <th>{t("jobs.size")}</th>
+                <th>{t("jobs.status")}</th>
+                <th>{t("jobs.actions")}</th>
+              </tr>
+            </thead>
+          )}
+          <tbody role={grid ? "list" : undefined}>
             {rows.map((job) => (
               <JobRow
                 key={job.id}
+                grid={grid}
                 job={job}
                 preset={presets.find((p) => p.id === job.preset_id)}
                 onChanged={changed}
@@ -326,7 +384,18 @@ export function JobsTable({
   );
 }
 
-function JobRow({ job, preset, onChanged }: { job: Job; preset?: Preset; onChanged: () => void }) {
+/** Satu job; di tampilan grid baris yang sama ditata sebagai kartu lewat CSS. */
+function JobRow({
+  job,
+  preset,
+  onChanged,
+  grid,
+}: {
+  job: Job;
+  preset?: Preset;
+  onChanged: () => void;
+  grid: boolean;
+}) {
   const stream = useJobStream(job.id, !isTerminal(job.status));
   const status = isTerminal(job.status) ? job.status : (stream.status ?? job.status);
   const progress = isTerminal(job.status) ? job.progress : (stream.percent ?? job.progress);
@@ -361,7 +430,7 @@ function JobRow({ job, preset, onChanged }: { job: Job; preset?: Preset; onChang
   const estimatedSize =
     preset && job.duration_ms ? estimateConstantBytes(preset, job.duration_ms) : null;
   return (
-    <tr>
+    <tr role={grid ? "listitem" : undefined}>
       <td>
         <div className="queue-title">
           <Cover sourceKey={job.source_key} state={status === "completed" ? "done" : "dim"} />

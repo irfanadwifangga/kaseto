@@ -346,6 +346,9 @@
   "jobs.pagination": "Queue pages",
   "jobs.previous": "Previous page",
   "jobs.next": "Next page",
+  "jobs.view": "View",
+  "jobs.viewList": "List view",
+  "jobs.viewGrid": "Grid view",
   "capture.readFailed": "Kaseto couldn't read this video. Check your connection and try again.",
   "capture.notALink": "Paste a YouTube link (youtube.com or youtu.be).",
   "capture.reading": "Reading video…"

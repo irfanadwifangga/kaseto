@@ -1029,7 +1029,7 @@ body {
 }
 .queue-toolbar {
   display: grid;
-  grid-template-columns: 235px minmax(160px, 1fr) 145px 145px;
+  grid-template-columns: 235px minmax(160px, 1fr) 145px 145px auto;
   padding: 0 0 6px;
   gap: 10px;
   flex: none;
@@ -1095,6 +1095,8 @@ body {
   border-radius: 4px;
 }
 .queue-table-scroll {
+  /* Tingginya datang dari flex, jadi aman jadi acuan cqh/cqw untuk baris. */
+  container-type: size;
   flex: 1;
   min-height: 100px;
   max-height: none;
@@ -1126,6 +1128,117 @@ body {
   white-space: nowrap;
   margin-top: 0;
   font-size: 10px;
+}
+/* Baris mengisi tinggi kosong: tinggi area dibagi ukuran halaman (bukan jumlah
+   baris), sehingga baris tidak melompat saat pindah halaman. */
+.queue-table.is-list {
+  --thead-h: 28px;
+  --row-h: clamp(
+    48px,
+    calc((100cqh - var(--thead-h)) / var(--page-size) - 0.5px),
+    96px
+  );
+}
+.queue-table.is-list th {
+  height: var(--thead-h);
+}
+.queue-table.is-list td {
+  height: var(--row-h);
+}
+.queue-table.is-list .queue-title .cover {
+  /* 25px di baris 48px sampai 63px di baris 96px; 4.5cqw menjaga ruang judul. */
+  --thumb-h: clamp(25px, min(calc(var(--row-h) * 0.8 - 13px), 4.5cqw), 63px);
+  width: calc(var(--thumb-h) * 16 / 9);
+  height: var(--thumb-h);
+}
+.queue-table.is-list .queue-title strong {
+  font-size: clamp(12px, calc(var(--row-h) / 16 + 9px), 15px);
+}
+.queue-table.is-list .queue-title .hint,
+.queue-table.is-list .queue-title .item-error {
+  font-size: clamp(10px, calc(var(--row-h) / 24 + 8px), 12px);
+}
+/* Grid: elemen tabel yang sama, ditata ulang menjadi kartu. */
+.queue-table.is-grid {
+  display: block;
+  min-width: 0;
+}
+.queue-table.is-grid tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+.queue-table.is-grid tr {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content max-content minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  row-gap: 6px;
+  min-width: 0;
+  padding-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.queue-table.is-grid td {
+  display: block;
+  height: auto;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+}
+.queue-table.is-grid td:is(:first-child, :nth-child(5), :nth-child(6)) {
+  grid-column: 1 / -1;
+}
+.queue-table.is-grid td:first-child {
+  padding: 0;
+}
+/* Baris meta: format · durasi · ukuran. */
+.queue-table.is-grid td:is(:nth-child(2), :nth-child(3), :nth-child(4)) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
+}
+.queue-table.is-grid td:is(:nth-child(3), :nth-child(4)) {
+  padding-left: 0;
+}
+.queue-table.is-grid td:is(:nth-child(3), :nth-child(4))::before {
+  content: "·";
+  margin-right: 6px;
+}
+.queue-table.is-grid td:nth-child(2) {
+  padding-right: 6px;
+}
+.queue-table.is-grid td:nth-child(3) {
+  padding-right: 6px;
+}
+.queue-table.is-grid .queue-title {
+  flex-direction: column;
+  align-items: stretch;
+}
+.queue-table.is-grid .queue-title > div:last-child {
+  padding: 0 10px;
+}
+.queue-table.is-grid .queue-title .cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+.queue-table.is-grid .queue-title strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.queue-table.is-grid .job-progress progress {
+  flex: 1;
+  min-width: 0;
 }
 .queue-actions .btn {
   min-height: 25px;
@@ -1255,7 +1368,7 @@ body {
     text-align: right;
   }
   .queue-toolbar {
-    grid-template-columns: 190px minmax(140px, 1fr) 125px 125px;
+    grid-template-columns: 190px minmax(140px, 1fr) 125px 125px auto;
   }
 }
 @media (max-width: 700px) {
@@ -1320,9 +1433,19 @@ body {
     grid-template-columns: 1fr 1fr;
     gap: 6px;
   }
-  .queue-toolbar h2,
   .queue-search {
     grid-column: 1 / -1;
+  }
+  /* Tombol tampilan berbagi baris dengan judul. */
+  .queue-toolbar h2 {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  .view-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
   }
   .queue-pagination {
     bottom: auto;

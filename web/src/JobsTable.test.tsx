@@ -1,12 +1,13 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
 import { api, ApiError, type Job } from "./api";
 import { JobsTable } from "./JobsTable";
 import { t } from "./i18n";
+import { statusLabel } from "./messages";
 
 vi.mock("./api", async (original) => ({
   ...(await original<typeof import("./api")>()),
-  api: { jobsPage: vi.fn() },
+  api: { jobsPage: vi.fn(), deleteJob: vi.fn() },
 }));
 vi.mock("./useJobStream", () => ({ useJobStream: () => ({ done: false }) }));
 const job: Job = {
@@ -21,6 +22,8 @@ const job: Job = {
   attempt_count: 0,
   created_at: "2026-10-29T00:00:00Z",
 };
+
+beforeEach(() => localStorage.clear());
 
 it("queries the server for search and numbered pages", async () => {
   vi.mocked(api.jobsPage).mockImplementation(async (params) => ({
@@ -169,4 +172,86 @@ it("shows the percent next to a running job's progress", async () => {
   );
   render(<JobsTable presets={[]} />);
   expect(await screen.findByText("42%")).toBeTruthy();
+});
+
+function viewButton(view: "list" | "grid") {
+  return screen.getByRole("button", { name: t(view === "grid" ? "jobs.viewGrid" : "jobs.viewList") });
+}
+
+it("switches between list and grid rendering and persists the choice", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  render(<JobsTable presets={[]} />);
+  await screen.findByText("Recording");
+  expect(screen.getByRole("table")).toBeTruthy();
+  expect(viewButton("list").getAttribute("aria-pressed")).toBe("true");
+
+  fireEvent.click(viewButton("grid"));
+  expect(screen.queryByRole("table")).toBeNull();
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  expect(viewButton("grid").getAttribute("aria-pressed")).toBe("true");
+  expect(localStorage.getItem("yt2mp3.view")).toBe("grid");
+
+  fireEvent.click(viewButton("list"));
+  expect(screen.getByRole("table")).toBeTruthy();
+  expect(localStorage.getItem("yt2mp3.view")).toBe("list");
+});
+
+it("restores a stored grid view with title, status and actions on the card", async () => {
+  localStorage.setItem("yt2mp3.view", "grid");
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  render(<JobsTable presets={[]} />);
+  const card = within(await screen.findByRole("listitem"));
+  expect(card.getByText("Recording")).toBeTruthy();
+  expect(card.getByText(statusLabel("cancelled"))).toBeTruthy();
+  expect(card.getByRole("button", { name: t("history.retry") })).toBeTruthy();
+  expect(card.getByRole("button", { name: t("history.delete") })).toBeTruthy();
+});
+
+it("falls back to the list for a garbage stored view", async () => {
+  localStorage.setItem("yt2mp3.view", "mosaic");
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  render(<JobsTable presets={[]} />);
+  await screen.findByText("Recording");
+  expect(screen.getByRole("table")).toBeTruthy();
+});
+
+it("keeps working when storage is unavailable", async () => {
+  const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw new Error("blocked");
+  });
+  const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("blocked");
+  });
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  render(<JobsTable presets={[]} />);
+  await screen.findByText("Recording");
+  fireEvent.click(viewButton("grid"));
+  expect(screen.getByRole("listitem")).toBeTruthy();
+  get.mockRestore();
+  set.mockRestore();
+});
+
+it("confirms a delete from a grid card", async () => {
+  localStorage.setItem("yt2mp3.view", "grid");
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  vi.mocked(api.deleteJob).mockResolvedValue(undefined as never);
+  render(<JobsTable presets={[]} />);
+  const card = within(await screen.findByRole("listitem"));
+  fireEvent.click(card.getByRole("button", { name: t("history.delete") }));
+  expect(card.getByText(t("history.confirmDelete"))).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(card.getByRole("button", { name: t("history.removeOnly") }));
+  });
+  expect(api.deleteJob).toHaveBeenCalledWith("one");
+});
+
+// Baris tidak boleh dipasang ulang saat ganti tampilan: stream job yang
+// berjalan, konfirmasi hapus, dan status sibuk ikut bertahan.
+it("keeps row state when the view changes", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(page([job]));
+  render(<JobsTable presets={[]} />);
+  await screen.findByText("Recording");
+  fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
+  fireEvent.click(viewButton("grid"));
+  expect(screen.getByText(t("history.confirmDelete"))).toBeTruthy();
 });

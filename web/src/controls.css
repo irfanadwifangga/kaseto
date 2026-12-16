@@ -577,6 +577,31 @@ input:disabled {
 .toolbar-icon[data-tooltip]:focus-visible::after {
   display: block;
 }
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.view-toggle .toolbar-icon {
+  width: 28px;
+  min-width: 28px;
+  height: 24px;
+  min-height: 0;
+  border-radius: 3px;
+}
+.view-toggle .toolbar-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.view-toggle .toolbar-icon[aria-pressed="true"] {
+  color: var(--signal-ink);
+  background: color-mix(in srgb, var(--signal) 18%, var(--surface));
+}
 .source-poster {
   z-index: 1;
   pointer-events: none;
@@ -597,5 +622,10 @@ input:disabled {
   .toolbar-icon[data-tooltip]::after {
     right: auto;
     left: 0;
+  }
+  /* Toggle tampilan ada di tepi kanan; tooltip-nya tetap rata kanan. */
+  .view-toggle .toolbar-icon[data-tooltip]::after {
+    right: 0;
+    left: auto;
   }
 }

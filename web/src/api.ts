@@ -56,6 +56,15 @@ export interface Health {
   app_update: AppUpdate;
 }
 
+export interface Release {
+  /** Tanpa awalan "v". */
+  version: string;
+  published_at: string;
+  /** Markdown mentah; bisa kosong. */
+  notes: string;
+  url: string;
+}
+
 export interface AppUpdate {
   current: string;
   /** Versi rilis terbaru dari cek terakhir; kosong bila belum pernah berhasil. */
@@ -128,6 +137,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ name }),
     }),
+  /** Daftar rilis dari cache server; "Cek sekarang" memakai checkToolUpdates. */
+  releases: () => request<{ releases: Release[] }>("/releases"),
   presets: () => request<{ presets: Preset[] }>("/presets"),
   settings: () => request<{ settings: Setting[] }>("/settings"),
   updateSettings: (values: Record<string, string>) =>

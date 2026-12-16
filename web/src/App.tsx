@@ -3,7 +3,7 @@ import { api, ApiError, updateYtdlpAndRetry, type Health, type Job, type Preset 
 import { Capture } from "./Capture";
 import { SetupCard } from "./SetupCard";
 import { BrandMark, GearIcon, TerminalIcon, FolderIcon, PowerIcon } from "./icons";
-import { t, locale, setLocale, type Locale } from "./i18n";
+import { t, locale, type Locale } from "./i18n";
 import { JobsTable } from "./JobsTable";
 import { Modal } from "./Modal";
 import { LogsPanel } from "./LogsPanel";
@@ -11,6 +11,8 @@ import { newlyFinished, pendingIds } from "./jobList";
 import { messageFor, messageForCode } from "./messages";
 import { SettingsDialog, type SettingsSection } from "./SettingsDialog";
 import { Toasts, type Toast } from "./Toasts";
+import { chooseLocale, useHydratePrefs } from "./prefs";
+import { UpdateModal } from "./UpdateModal";
 
 /**
  * Nama aplikasi yang dilihat pengguna, sama dengan version.DisplayName di
@@ -54,6 +56,7 @@ export function App() {
   const [quitting, setQuitting] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSection | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  useHydratePrefs(health);
 
   // Id job yang terlihat aktif pada polling sebelumnya. Job yang keluar dari
   // daftar ini lalu muncul di riwayat berarti baru saja selesai atau gagal.
@@ -214,6 +217,8 @@ export function App() {
     function onKey(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key === ",") {
         e.preventDefault();
+        // Setelan tidak ditumpuk di atas modal pembaruan.
+        if (document.querySelector("[data-update-modal]")) return;
         setSettingsSection("storage");
       }
     }
@@ -334,7 +339,7 @@ export function App() {
                 type="button"
                 aria-pressed={language === code}
                 aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
-                onClick={() => setLocale(code)}>
+                onClick={() => chooseLocale(code)}>
                 {code.toUpperCase()}
               </button>
             ))}
@@ -468,6 +473,7 @@ export function App() {
         </Modal>
       )}
       <Toasts toasts={toasts} onDismiss={dismissToast} />
+      <UpdateModal health={health} toolsReady={toolsReady} blocked={showSetup} />
 
       <SettingsDialog
         section={settingsSection}

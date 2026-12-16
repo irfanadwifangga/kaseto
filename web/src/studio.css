@@ -1502,3 +1502,71 @@ body {
     background: var(--sunken);
   }
 }
+
+/* Catatan rilis: modal pembaruan dan riwayat di setelan ------------------ */
+
+.utility-modal.narrow {
+  width: min(520px, calc(100vw - 32px));
+}
+.update-modal {
+  display: grid;
+  gap: 12px;
+}
+.update-modal .release-notes {
+  max-height: 50dvh;
+  overflow: auto;
+}
+.update-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+a.btn {
+  text-decoration: none;
+}
+.release-notes {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.release-notes h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.release-notes ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 16px;
+}
+.release-notes code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.update-log {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.update-log details {
+  align-self: stretch;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.update-log summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.update-log summary .hint {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.update-log details > :not(summary) {
+  margin-top: 8px;
+}

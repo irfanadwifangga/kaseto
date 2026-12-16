@@ -4,6 +4,7 @@ import { api, ApiError, type Job } from "./api";
 import { JobsTable } from "./JobsTable";
 import { t } from "./i18n";
 import { statusLabel } from "./messages";
+import { hydratePrefs, resetPrefs } from "./prefs";
 
 vi.mock("./api", async (original) => ({
   ...(await original<typeof import("./api")>()),
@@ -23,7 +24,10 @@ const job: Job = {
   created_at: "2026-10-29T00:00:00Z",
 };
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  resetPrefs();
+});
 
 it("queries the server for search and numbered pages", async () => {
   vi.mocked(api.jobsPage).mockImplementation(async (params) => ({
@@ -286,4 +290,16 @@ it("keeps row state when the view changes", async () => {
   fireEvent.click(screen.getByRole("button", { name: t("history.delete") }));
   fireEvent.click(viewButton("grid"));
   expect(screen.getByText(t("history.confirmDelete"))).toBeTruthy();
+});
+
+it("follows the stored queue view once it is loaded", async () => {
+  vi.mocked(api.jobsPage).mockResolvedValue({ jobs: [job], total: 1, page: 1, page_size: 10 });
+  render(<JobsTable presets={[]} />);
+  await screen.findByText("Recording");
+  act(() =>
+    hydratePrefs([{ key: "ui_view", value: "grid", kind: "enum", requires_restart: false }]),
+  );
+  expect(
+    screen.getByRole("button", { name: t("jobs.viewGrid") }).getAttribute("aria-pressed"),
+  ).toBe("true");
 });

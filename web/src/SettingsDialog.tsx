@@ -10,7 +10,7 @@ import {
   type Setting,
 } from "./api";
 import { CloseIcon, FolderIcon, MusicIcon, VideoIcon } from "./icons";
-import { has, locale, setLocale, t, type Locale } from "./i18n";
+import { has, locale, t, type Locale } from "./i18n";
 import {
   formatHint,
   formatTime,
@@ -20,7 +20,8 @@ import {
 } from "./messages";
 import { ToolProgressBar } from "./ToolProgressBar";
 import { useToolProgress } from "./toolInstall";
-import { loadTheme, saveTheme, type Theme } from "./theme";
+import { chooseLocale, chooseTheme, currentTheme, usePrefs } from "./prefs";
+import { UpdateLog } from "./UpdateLog";
 
 export type SettingsSection =
   | "storage"
@@ -29,6 +30,7 @@ export type SettingsSection =
   | "tools"
   | "display"
   | "advanced"
+  | "updates"
   | "about";
 
 /**
@@ -43,6 +45,7 @@ const GROUPS: { id: SettingsSection; keys: string[] }[] = [
   { id: "tools", keys: ["tool_update_check"] },
   { id: "display", keys: [] },
   { id: "advanced", keys: ["idle_shutdown_minutes", "log_level"] },
+  { id: "updates", keys: [] },
   { id: "about", keys: [] },
 ];
 
@@ -153,7 +156,10 @@ export function SettingsDialog({ section, health, presets, onClose, onChanged }:
   function fieldsFor(groupId: SettingsSection, keys: string[]) {
     if (!settings) return [];
     if (groupId === "advanced") {
-      return settings.filter((s) => keys.includes(s.key) || !KNOWN_KEYS.has(s.key));
+      // Kunci ui_* diubah lewat tampilan itu sendiri, bukan lewat form ini.
+      return settings.filter(
+        (s) => keys.includes(s.key) || (!KNOWN_KEYS.has(s.key) && !s.key.startsWith("ui_")),
+      );
     }
     return keys.flatMap((k) => settings.filter((s) => s.key === k));
   }
@@ -220,6 +226,7 @@ export function SettingsDialog({ section, health, presets, onClose, onChanged }:
 
               {g.id === "tools" && <ToolsPanel health={health} onChanged={onChanged} />}
               {g.id === "display" && <DisplayPanel />}
+              {g.id === "updates" && <UpdateLog open={open} onChanged={onChanged} />}
               {g.id === "about" && <AboutPanel health={health} onChanged={onChanged} />}
             </section>
           ))}
@@ -682,12 +689,8 @@ function ToolAction({ name, tool, busy, onInstall, onUpdate }: ToolActionProps) 
 }
 
 function DisplayPanel() {
-  const [theme, setTheme] = useState<Theme>(loadTheme);
-
-  function chooseTheme(next: Theme) {
-    setTheme(next);
-    saveTheme(next);
-  }
+  usePrefs();
+  const theme = currentTheme();
 
   return (
     <>
@@ -700,7 +703,7 @@ function DisplayPanel() {
         <Select
           id="setting-language"
           value={locale}
-          onChange={(e) => setLocale(e.target.value as Locale)}
+          onChange={(e) => chooseLocale(e.target.value as Locale)}
           aria-describedby="setting-language-hint">
           <option value="id">Bahasa Indonesia</option>
           <option value="en">English</option>

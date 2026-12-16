@@ -26,6 +26,7 @@ import {
   statusLabel,
 } from "./messages";
 import { useJobStream } from "./useJobStream";
+import { chooseView, currentView, usePrefs } from "./prefs";
 import { estimateConstantBytes } from "./estimate";
 
 const STATUSES = [
@@ -48,26 +49,6 @@ const PERMANENT = new Set([
   "INVALID_TRIM",
 ]);
 
-type View = "list" | "grid";
-const VIEW_KEY = "yt2mp3.view";
-
-function loadView(): View {
-  try {
-    return localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
-  } catch {
-    // Penyimpanan bisa diblokir browser; jatuh ke tampilan daftar.
-    return "list";
-  }
-}
-
-function saveView(view: View) {
-  try {
-    localStorage.setItem(VIEW_KEY, view);
-  } catch {
-    // Tanpa penyimpanan, pilihan hanya berlaku sampai halaman ditutup.
-  }
-}
-
 export function JobsTable({
   presets,
   refreshKey = 0,
@@ -85,7 +66,8 @@ export function JobsTable({
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [kind, setKind] = useState("");
-  const [view, setView] = useState(loadView);
+  usePrefs();
+  const view = currentView();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [total, setTotal] = useState(0);
@@ -169,10 +151,6 @@ export function JobsTable({
     setPage(1);
     // Tombolnya hilang setelah ini; tanpa ini fokus jatuh ke body.
     searchRef.current?.focus();
-  }
-  function chooseView(next: View) {
-    setView(next);
-    saveView(next);
   }
   const grid = view === "grid";
   const pages = Math.max(1, Math.ceil(total / pageSize));

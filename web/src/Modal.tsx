@@ -7,11 +7,13 @@ export function Modal({
   onClose,
   children,
   dismissible = true,
+  className,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   dismissible?: boolean;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -26,7 +28,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className="utility-modal"
+      className={className ? `utility-modal ${className}` : "utility-modal"}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, downloadFile, isTerminal, updateYtdlpAndRetry, type Job, type Preset } from "./api";
 import { Cover } from "./Cover";
 import {
+  BrandMark,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
@@ -133,6 +135,14 @@ export function JobsTable({
       window.removeEventListener("online", resume);
     };
   }, [page, pageSize, query, status, kind, refreshKey, revision]);
+  const filtered = Boolean(search || query || status || kind);
+  function clearFilters() {
+    setSearch("");
+    setQuery("");
+    setStatus("");
+    setKind("");
+    setPage(1);
+  }
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const firstPage = Math.max(1, Math.min(page - 2, pages - 4));
   const pageNumbers = Array.from({ length: Math.min(5, pages) }, (_, i) => firstPage + i);
@@ -240,11 +250,19 @@ export function JobsTable({
         </table>
         {rows.length === 0 && (
           <p className="empty" role="status">
-            {loading
-              ? t("jobs.loading")
-              : query || status || kind
-                ? t("jobs.noMatch")
-                : t("queue.empty")}
+            {!loading && <BrandMark className="empty-mark" />}
+            <span>
+              {loading
+                ? t("jobs.loading")
+                : query || status || kind
+                  ? t("jobs.noMatch")
+                  : t("queue.empty")}
+            </span>
+            {!loading && filtered && (
+              <button type="button" className="btn small" onClick={clearFilters}>
+                {t("jobs.clearFilters")}
+              </button>
+            )}
           </p>
         )}
       </div>
@@ -367,13 +385,19 @@ function JobRow({ job, preset, onChanged }: { job: Job; preset?: Preset; onChang
             : "—"}
       </td>
       <td>
-        <span className={`job-status status-${status}`}>{statusLabel(status)}</span>
+        <span className={`job-status status-${status}`}>
+          {status === "completed" && <CheckIcon />}
+          {statusLabel(status)}
+        </span>
         {!isTerminal(status) && status !== "queued" && (
-          <progress
-            max={100}
-            value={progress ?? undefined}
-            aria-label={t("queue.progressLabel", { title })}
-          />
+          <span className="job-progress">
+            <progress
+              max={100}
+              value={progress ?? undefined}
+              aria-label={t("queue.progressLabel", { title })}
+            />
+            {progress != null && <span className="mono">{Math.round(progress)}%</span>}
+          </span>
         )}
         {job.retry_at && status === "queued" && (
           <span className="hint">

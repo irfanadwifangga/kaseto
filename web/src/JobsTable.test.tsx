@@ -107,3 +107,51 @@ it("hides the load error while disconnected", async () => {
   rerender(<JobsTable presets={[]} />);
   expect(await screen.findByRole("alert")).toBeTruthy();
 });
+
+function page(jobs: Job[]) {
+  return async (params: { page: number; page_size: number }) => ({
+    jobs,
+    total: jobs.length,
+    page: params.page,
+    page_size: params.page_size,
+  });
+}
+
+it("shows the empty state with no jobs and no filters", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(page([]));
+  render(<JobsTable presets={[]} />);
+  expect(await screen.findByText(t("queue.empty"))).toBeTruthy();
+  expect(screen.queryByRole("button", { name: t("jobs.clearFilters") })).toBeNull();
+});
+
+it("clears search and filters from the no-match state", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(page([]));
+  render(<JobsTable presets={[]} />);
+  const searchbox = screen.getByRole("searchbox", { name: t("jobs.search") }) as HTMLInputElement;
+  // Search text alone is enough to offer the button.
+  fireEvent.change(searchbox, { target: { value: "nothing" } });
+  expect(await screen.findByRole("button", { name: t("jobs.clearFilters") })).toBeTruthy();
+  fireEvent.change(screen.getByRole("combobox", { name: t("jobs.status") }), {
+    target: { value: "failed" },
+  });
+  fireEvent.change(screen.getByRole("combobox", { name: t("capture.kind") }), {
+    target: { value: "video" },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: t("jobs.clearFilters") }));
+  expect(searchbox.value).toBe("");
+  await waitFor(() =>
+    expect(api.jobsPage).toHaveBeenLastCalledWith(
+      expect.objectContaining({ q: "", status: "", kind: "", page: 1 }),
+      expect.any(AbortSignal),
+    ),
+  );
+  expect(await screen.findByText(t("queue.empty"))).toBeTruthy();
+});
+
+it("shows the percent next to a running job's progress", async () => {
+  vi.mocked(api.jobsPage).mockImplementation(
+    page([{ ...job, status: "downloading", progress: 42 }]),
+  );
+  render(<JobsTable presets={[]} />);
+  expect(await screen.findByText("42%")).toBeTruthy();
+});

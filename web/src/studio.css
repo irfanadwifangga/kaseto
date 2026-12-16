@@ -10,8 +10,6 @@
 }
 .brand {
   font-size: 15px;
-  font-weight: 650;
-  font-stretch: normal;
 }
 .brand-logo {
   width: 30px;
@@ -173,12 +171,15 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--line-strong);
+  background: rgb(0 0 0 / 0.75);
+  color: white;
+  border: 1px solid rgb(255 255 255 / 0.6);
   border-radius: 6px;
   padding: 12px 18px;
   cursor: pointer;
+}
+.preview-play:hover {
+  background: rgb(0 0 0 / 0.9);
 }
 .preview-play svg {
   width: 22px;
@@ -377,15 +378,16 @@
   flex-wrap: wrap;
 }
 .queue-toolbar h2 {
+  font-family: var(--font-serif);
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   margin-right: auto;
 }
 .queue-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 5px;
   padding-left: 10px;
   min-width: 180px;
@@ -413,12 +415,31 @@
 }
 .queue-table {
   width: 100%;
+  /* Lebar kolom tetap supaya tidak bergeser saat isi baris berubah. */
+  table-layout: fixed;
+  min-width: 880px;
   border-collapse: collapse;
   text-align: left;
   font-size: 12px;
 }
+.queue-table th:nth-child(2) {
+  width: 130px;
+}
+.queue-table th:nth-child(3),
+.queue-table th:nth-child(4) {
+  width: 96px;
+}
+.queue-table th:nth-child(5) {
+  width: 150px;
+}
+.queue-table th:nth-child(6) {
+  width: 200px;
+}
 .queue-table th {
+  font-family: var(--font-mono);
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
   padding: 10px 14px;
@@ -439,8 +460,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 170px;
-  max-width: 350px;
+  min-width: 0;
 }
 .queue-title > div {
   min-width: 0;
@@ -470,10 +490,17 @@
   font-size: 11px;
 }
 .job-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   white-space: nowrap;
 }
+.job-status svg {
+  width: 13px;
+  height: 13px;
+}
 .status-completed {
-  color: var(--signal-ink);
+  color: var(--ink);
 }
 .status-failed {
   color: var(--clip);
@@ -481,12 +508,37 @@
 .status-cancelled {
   color: var(--muted);
 }
+.job-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.job-progress .mono {
+  font-size: 11px;
+}
 .queue-table progress {
-  display: block;
-  width: 110px;
-  height: 5px;
-  margin-top: 7px;
+  width: 90px;
   accent-color: var(--signal);
+}
+.queue-table-scroll:has(.empty) {
+  display: flex;
+  flex-direction: column;
+}
+.queue-table-scroll .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto;
+  padding: 24px 16px;
+  border: 0;
+  text-align: center;
+}
+.empty-mark {
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
 }
 .queue-actions {
   display: flex;
@@ -659,9 +711,6 @@
     flex: 1;
     min-width: 0;
   }
-  .queue-table {
-    min-width: 760px;
-  }
   .queue-pagination {
     justify-content: space-between;
     gap: 10px;
@@ -694,23 +743,18 @@
 }
 
 /* Compact workspace matching the approved desktop composition. */
-:root {
-  --font-ui: "Segoe UI", system-ui, sans-serif;
-}
 .preview-editor {
   position: relative;
 }
 .source-caption {
   position: absolute;
-  top: 8px;
-  left: 10px;
-  right: 10px;
+  top: 1px;
+  left: 1px;
+  right: 1px;
   z-index: 1;
-  width: fit-content;
-  max-width: calc(100% - 20px);
-  padding: 3px 7px;
-  border-radius: 3px;
-  background: rgb(0 0 0 / 0.7);
+  padding: 8px 10px 22px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.55) 55%, transparent);
   color: white;
   font-size: 12px;
   font-weight: 600;
@@ -1064,22 +1108,17 @@ body {
 }
 .queue-title {
   gap: 8px;
-  max-width: 320px;
 }
 .queue-title .cover {
   width: 38px;
   height: 25px;
 }
 .queue-title .hint {
-  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   margin-top: 0;
   font-size: 10px;
-}
-.queue-actions {
-  flex-wrap: nowrap;
 }
 .queue-actions .btn {
   min-height: 25px;
@@ -1092,7 +1131,6 @@ body {
 }
 .queue-table progress {
   height: 4px;
-  margin-top: 3px;
 }
 .queue-pagination {
   position: sticky;
@@ -1132,6 +1170,7 @@ body {
   padding: 7px 16px;
   gap: 8px;
   font-size: 11px;
+  min-height: var(--statusbar-h);
   background: var(--paper);
 }
 .statusbar .btn {
@@ -1213,6 +1252,10 @@ body {
   }
 }
 @media (max-width: 700px) {
+  /* Status bar terlipat jadi dua baris di layar sempit. */
+  :root {
+    --statusbar-h: 72px;
+  }
   .app {
     height: 100dvh;
     overflow: hidden;
@@ -1272,9 +1315,6 @@ body {
   .queue-toolbar h2,
   .queue-search {
     grid-column: 1 / -1;
-  }
-  .queue-table {
-    min-width: 760px;
   }
   .queue-pagination {
     bottom: auto;

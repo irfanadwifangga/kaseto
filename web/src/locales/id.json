@@ -97,7 +97,7 @@
   "capture.slowEncode": "YouTube tidak menyediakan H.264 di atas 1080p, jadi video {height}p ini di-encode ulang supaya bisa diputar di perangkat apa pun. Prosesnya jauh lebih lama dan membebani CPU.",
 
   "queue.title": "Sedang diproses",
-  "queue.empty": "Tidak ada yang sedang diproses. Tempel tautan di atas untuk mulai.",
+  "queue.empty": "Belum ada unduhan. Hasil konversi akan muncul di sini.",
   "queue.calculating": "menghitung…",
   "queue.cancel": "Batalkan",
   "queue.cancelling": "Membatalkan…",
@@ -340,6 +340,7 @@
   "jobs.actions": "Aksi",
   "jobs.loading": "Memuat daftar…",
   "jobs.noMatch": "Tidak ada hasil untuk pencarian atau filter ini.",
+  "jobs.clearFilters": "Hapus filter",
   "jobs.range": "{start}–{end} dari {total}",
   "jobs.perPage": "Baris per halaman",
   "jobs.pagination": "Halaman antrean",

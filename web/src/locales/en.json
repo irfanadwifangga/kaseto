@@ -97,7 +97,7 @@
   "capture.slowEncode": "YouTube offers no H.264 above 1080p, so this {height}p video is re-encoded to play on any device. That takes much longer and keeps the CPU busy.",
 
   "queue.title": "In progress",
-  "queue.empty": "Nothing in progress. Paste a link above to start.",
+  "queue.empty": "No downloads yet. Converted files will appear here.",
   "queue.calculating": "calculating…",
   "queue.cancel": "Cancel",
   "queue.cancelling": "Cancelling…",
@@ -340,6 +340,7 @@
   "jobs.actions": "Actions",
   "jobs.loading": "Loading tasks…",
   "jobs.noMatch": "No tasks match these filters.",
+  "jobs.clearFilters": "Clear filters",
   "jobs.range": "{start}–{end} of {total}",
   "jobs.perPage": "Rows per page",
   "jobs.pagination": "Queue pages",

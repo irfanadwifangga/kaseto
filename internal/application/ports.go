@@ -78,6 +78,7 @@ type ToolManager interface {
 	StatusAll(ctx context.Context) map[string]ToolStatus
 	Install(ctx context.Context, name string) error
 	CheckUpdates(ctx context.Context) error
+	CheckFailed() []string
 	Update(ctx context.Context, name string) error
 	CheckedAt() *time.Time
 	// Progress mengembalikan kemajuan instalasi yang sedang berjalan per

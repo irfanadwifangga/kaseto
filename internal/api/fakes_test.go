@@ -37,6 +37,8 @@ func (f *fakeTools) Releases() []application.Release {
 	return f.releases
 }
 
+func (f *fakeTools) CheckFailed() []string { return nil }
+
 func (f *fakeTools) CheckUpdates(context.Context) error {
 	f.checks++
 	if f.checkErr != nil {

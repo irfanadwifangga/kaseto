@@ -196,6 +196,29 @@ func TestToolServiceCekGagalTidakMenimpaHasilLama(t *testing.T) {
 	}
 }
 
+// Cek yang hanya sebagian berhasil harus melaporkan bagian yang gagal.
+func TestToolServiceMencatatBagianCekYangGagal(t *testing.T) {
+	enabled := true
+	svc, src, _, _ := newToolFixture(&enabled)
+	ctx := context.Background()
+
+	src.releasesErr = errors.New("offline")
+	if err := svc.CheckUpdates(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.CheckFailed(); len(got) != 1 || got[0] != "releases" {
+		t.Errorf("CheckFailed() = %v, mau [releases]", got)
+	}
+
+	src.releasesErr = nil
+	if err := svc.CheckUpdates(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.CheckFailed(); len(got) != 0 {
+		t.Errorf("CheckFailed() setelah berhasil = %v", got)
+	}
+}
+
 // Hanya tool yang dinyatakan dapat diperbarui oleh sumbernya yang boleh
 // dipasang ke rilis terbaru; di luar Windows, FFmpeg mengikuti manifest.
 func TestToolServiceUpdateMengikutiCanUpdate(t *testing.T) {

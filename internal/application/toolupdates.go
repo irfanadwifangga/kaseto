@@ -33,6 +33,9 @@ const (
 	// AppUpdateKey adalah kunci versi aplikasi ini di hasil cek pembaruan,
 	// sama dengan version.AppName.
 	AppUpdateKey = "yt-to-mp3"
+
+	// releasesKey menandai daftar rilis di hasil CheckFailed.
+	releasesKey = "releases"
 )
 
 // ToolUpdateState adalah hasil cek pembaruan terakhir.
@@ -78,6 +81,9 @@ type ToolService struct {
 
 	mu    sync.Mutex
 	state ToolUpdateState
+	// failed mencatat bagian cek terakhir yang gagal, supaya UI tidak
+	// menyatakan "sudah terbaru" untuk sesuatu yang tidak sempat diperiksa.
+	failed []string
 
 	checkMu sync.Mutex // satu cek pembaruan pada satu waktu
 
@@ -245,12 +251,14 @@ func (s *ToolService) CheckUpdates(ctx context.Context) error {
 	defer s.checkMu.Unlock()
 
 	found := map[string]string{}
+	var failed []string
 	var lastErr error
 	for _, name := range []string{toolYTDLP, toolFFmpeg, AppUpdateKey} {
 		v, err := s.src.LatestVersion(ctx, name)
 		if err != nil {
 			lastErr = err
 			s.log.Warn("cek versi terbaru gagal", "tool", name, "error", err)
+			failed = append(failed, name)
 			continue
 		}
 		found[name] = v
@@ -263,6 +271,7 @@ func (s *ToolService) CheckUpdates(ctx context.Context) error {
 	releases, releasesErr := s.src.Releases(ctx)
 	if releasesErr != nil {
 		s.log.Warn("baca daftar rilis gagal", "error", releasesErr)
+		failed = append(failed, releasesKey)
 	}
 
 	s.mu.Lock()
@@ -279,11 +288,20 @@ func (s *ToolService) CheckUpdates(ctx context.Context) error {
 		latest[k] = v
 	}
 	s.state = ToolUpdateState{CheckedAt: s.now().UTC(), Latest: latest, Releases: releases}
+	s.failed = failed
 	s.mu.Unlock()
 
 	s.persist()
 	s.log.Info("cek pembaruan tool", "terbaru", found)
 	return nil
+}
+
+// CheckFailed mengembalikan bagian yang gagal pada cek terakhir: nama tool,
+// AppUpdateKey, atau "releases". Kosong bila semuanya terbaca.
+func (s *ToolService) CheckFailed() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]string(nil), s.failed...)
 }
 
 // Update memperbarui tool ke rilis terbarunya atas permintaan pengguna.

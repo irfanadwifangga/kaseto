@@ -230,7 +230,7 @@ Output directory, concurrency, preset default, filename mode default, kapasitas 
 
 ### `GET /api/releases`
 
-Log pembaruan aplikasi dari hasil cek tersimpan, terbaru lebih dulu; tidak menyentuh jaringan, sehingga terbaca saat offline. `{"releases":[{"version":"0.6.0","published_at":"2026-12-17T08:00:00Z","notes":"...","url":"https://github.com/.../releases/tag/v0.6.0"}]}`. `releases` selalu array. `notes` adalah markdown mentah isi rilis GitHub; `url` dibentuk dari konstanta dan tag tervalidasi. `POST /api/tools/check` memperbarui daftar ini.
+Log pembaruan aplikasi dari hasil cek tersimpan, terbaru lebih dulu; tidak menyentuh jaringan, sehingga terbaca saat offline. `{"releases":[{"version":"0.6.0","published_at":"2026-12-17T08:00:00Z","notes":"...","url":"https://github.com/.../releases/tag/v0.6.0"}]}`. `releases` selalu array. `notes` adalah markdown mentah isi rilis GitHub; `url` dibentuk dari konstanta dan tag tervalidasi. `POST /api/tools/check` memperbarui daftar ini. Bila cek hanya sebagian berhasil, jawabannya tetap 200 dan `check_failed` menyebut bagian yang gagal (nama tool, `yt-to-mp3`, atau `releases`).
 
 ### `POST /api/dialogs/folder`
 

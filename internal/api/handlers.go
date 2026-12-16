@@ -68,13 +68,17 @@ type toolsResponse struct {
 	// Progress berisi instalasi yang sedang berjalan per nama tool. Selalu
 	// berupa objek, kosong bila tidak ada.
 	Progress map[string]application.ToolProgress `json:"progress"`
+
+	// CheckFailed berisi bagian yang gagal pada cek terakhir.
+	CheckFailed []string `json:"check_failed,omitempty"`
 }
 
 func (s *Server) toolsView(r *http.Request) toolsResponse {
 	return toolsResponse{
-		Tools:     s.tools.StatusAll(r.Context()),
-		CheckedAt: s.tools.CheckedAt(),
-		Progress:  s.tools.Progress(),
+		Tools:       s.tools.StatusAll(r.Context()),
+		CheckedAt:   s.tools.CheckedAt(),
+		Progress:    s.tools.Progress(),
+		CheckFailed: s.tools.CheckFailed(),
 	}
 }
 
